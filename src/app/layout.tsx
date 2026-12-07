@@ -1,62 +1,77 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import './globals.css';
+import { site } from '@/lib/site';
+import { introInitScript, themeInitScript } from '@/lib/theme-script';
 import { cn } from '@/lib/utils';
-import { Toaster } from '@/components/ui/toaster';
+import Providers from '@/components/providers';
 import Header from '@/components/header';
-import LenisProvider from '@/components/lenis-provider';
+import Footer from '@/components/footer';
+import Intro from '@/components/intro';
+import Cursor from '@/components/motion/cursor';
+
+// Self-hosted at build time by next/font: no render-blocking request to Google.
+const display = Space_Grotesk({ subsets: ['latin'], variable: '--font-display', display: 'swap' });
+const sans = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono', display: 'swap' });
+
+const title = `${site.name} — ${site.role}`;
 
 export const metadata: Metadata = {
-  title: 'Joel R Tharakan',
-  description: 'The futuristic 3D personal portfolio of Joel R Tharakan, an AI & Full-Stack Developer.',
+  metadataBase: new URL(site.url),
+  title: { default: title, template: `%s — ${site.name}` },
+  description: site.description,
+  applicationName: site.name,
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  alternates: { canonical: '/' },
   openGraph: {
-    title: 'Joel R Tharakan',
-    description: 'Passionate about creating intelligent solutions that make a difference.',
-    url: 'https://your-domain.com', // To be updated with actual domain
-    siteName: 'Joel R Tharakan Portfolio',
-    images: [
-      {
-        url: 'https://your-domain.com/og-image.png', // To be updated
-        width: 1200,
-        height: 630,
-      },
-    ],
-    locale: 'en_US',
     type: 'website',
+    url: site.url,
+    siteName: site.name,
+    title,
+    description: site.description,
+    locale: 'en_US',
+    // TODO(asset): add /og.png (1200×630) in Phase 5.
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Immersive Portfolio 3D - Joel R Tharakan',
-    description: 'Passionate about creating intelligent solutions that make a difference.',
-    creator: '@joelrtharakan', // To be updated if available
-    images: ['https://your-domain.com/twitter-image.png'], // To be updated
-  },
+  twitter: { card: 'summary', title, description: site.description },
+  robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F7F7FA' },
+    { media: '(prefers-color-scheme: dark)', color: '#08090D' },
+  ],
+  colorScheme: 'light dark',
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={cn(display.variable, sans.variable, mono.variable)}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap"
-          rel="stylesheet"
-        />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript + introInitScript }} />
+        {/* Without JavaScript, scroll-reveal content must still be visible. */}
+        <noscript>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
       </head>
-      <body
-        className={cn(
-          'min-h-screen bg-background font-body text-foreground antialiased'
-        )}
-      >
-        <Header />
-        <LenisProvider>
-          <main className="overflow-x-hidden">{children}</main>
-        </LenisProvider>
-        <Toaster />
+      <body className="grain min-h-screen">
+        <a
+          href="#main"
+          className="fixed left-4 top-4 z-skip -translate-y-24 rounded-full bg-foreground px-4 py-2 text-sm text-background transition-transform focus:translate-y-0"
+        >
+          Skip to content
+        </a>
+        <Intro />
+        <Providers>
+          <Cursor />
+          <Header />
+          <main id="main" tabIndex={-1} className="overflow-x-clip outline-none">
+            {children}
+          </main>
+          <Footer />
+        </Providers>
       </body>
     </html>
   );

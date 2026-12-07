@@ -1,46 +1,19 @@
 import Hero from '@/components/sections/hero';
 import About from '@/components/sections/about';
-import Skills from '@/components/sections/skills';
-import Projects from '@/components/sections/projects';
-import Experience from '@/components/sections/experience';
+import Work from '@/components/sections/work';
+import Stack from '@/components/sections/stack';
+import Journey from '@/components/sections/journey';
 import Contact from '@/components/sections/contact';
-import { Separator } from '@/components/ui/separator';
-
-import { ScrollReveal } from '@/components/ui/scroll-reveal';
 
 export default function Home() {
   return (
-    <div className="flex flex-col">
+    <>
       <Hero />
-      <div className="container mx-auto px-4 md:px-8">
-        <ScrollReveal>
-          <About />
-        </ScrollReveal>
-
-        <Separator className="my-8 md:my-12 opacity-50" />
-
-        <ScrollReveal>
-          <Skills />
-        </ScrollReveal>
-
-        <Separator className="my-12 md:my-16 opacity-50" />
-
-        <ScrollReveal>
-          <Projects />
-        </ScrollReveal>
-
-        <Separator className="my-12 md:my-16 opacity-50" />
-
-        <ScrollReveal>
-          <Experience />
-        </ScrollReveal>
-
-        <Separator className="my-12 md:my-16 opacity-50" />
-
-        <ScrollReveal>
-          <Contact />
-        </ScrollReveal>
-      </div>
-    </div>
+      <About />
+      <Work />
+      <Stack />
+      <Journey />
+      <Contact />
+    </>
   );
 }

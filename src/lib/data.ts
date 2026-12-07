@@ -1,194 +1,378 @@
-import { BrainCircuit, Code, Lightbulb, BookOpen, Layers, Puzzle, RefreshCw, Bot } from 'lucide-react';
+/**
+ * Portfolio content.
+ *
+ * Rules for this file:
+ *  - Only verified facts. Every project description here was checked against
+ *    its repository (README, dependency manifests or source) on 2026-12-07.
+ *  - No LQMS internal / confidential project ever appears here. LQMS appears
+ *    only as an employer in `experience`.
+ *  - `cover: null` means no genuine screenshot exists yet; the UI renders a
+ *    clearly labelled placeholder instead of an illustrative mockup.
+ */
 
-export const navLinks = [
-  { name: 'About', href: '#about' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Projects', href: '#projects' },
-  { name: 'Experience', href: '#experience' },
-  { name: 'Contact', href: '#contact' },
-];
+/* ───────────────────────────── Projects ───────────────────────────── */
 
-export const aboutData = {
-  bio: "A dedicated developer with a passion for building intelligent, user-focused digital solutions. I specialize in AI-powered applications, full-stack web development, and data-driven projects. Currently pursuing a B.Tech in Artificial Intelligence and Data Science, I believe in writing clean, efficient code and designing with purpose. Beyond development, I love exploring new frameworks, learning how AI is shaping our world, and contributing meaningfully to impactful projects.",
-  highlights: [
-    {
-      icon: 'https://img.icons8.com/color/48/stack.png',
-      title: 'Full-Stack Developer',
-      text: 'Building end-to-end solutions with modern technologies.',
-    },
-    {
-      icon: 'https://img.icons8.com/3d-fluency/94/bot.png',
-      title: 'AI Enthusiast',
-      text: 'Integrating intelligent features into real-world applications.',
-    },
-    {
-      icon: 'https://img.icons8.com/3d-fluency/94/thinking-face-2.png',
-      title: 'Problem Solver',
-      text: 'Transforming complex challenges into elegant solutions.',
-    },
-    {
-      icon: 'https://img.icons8.com/external-stickers-smashing-stocks/70/external-Learning-creativity-stickers-pack-stickers-smashing-stocks.png',
-      title: 'Continuous Learner',
-      text: 'Always exploring new technologies and best practices.',
-    },
-  ],
-};
-
-export interface SkillItem {
-  name: string;
-  icon: string;
-  color: string;
-  description: string;
-  category: string;
+export interface Project {
+  slug: string;
+  title: string;
+  kicker: string;
+  summary: string;
+  status?: string;
+  tags: string[];
+  repo: { href: string; isPublic: boolean } | null;
+  cover: { src: string; alt: string; width: number; height: number } | null;
+  featured: boolean;
+  /** Optional subtitle completing the project's full title. */
+  subtitle?: string;
+  /**
+   * Concise case study (rendered in Phase 4). Kept deliberately short:
+   * what it does, what was built, what was completed, technologies, outcome.
+   */
+  caseStudy?: {
+    overview: string;
+    built: { label: string; text: string }[];
+    completed: string[];
+    techGroups: { label: string; items: string[] }[];
+    outcome?: string;
+    publication?: { status: string; details: string | null };
+    limitations?: string;
+  };
 }
 
-export const skillsDataFlat: SkillItem[] = [
-  // ─── Programming Languages ───
-  { name: 'Python', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg', color: '#3776AB', description: 'Core language for AI/ML, data science, and backend development.', category: 'Programming' },
-  { name: 'Java', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg', color: '#ED8B00', description: 'Object-oriented language for enterprise and Android development.', category: 'Programming' },
-  { name: 'C', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/c/c-original.svg', color: '#A8B9CC', description: 'Low-level systems programming and algorithmic foundations.', category: 'Programming' },
-  { name: 'JavaScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg', color: '#F7DF1E', description: 'Building interactive web applications and dynamic frontends.', category: 'Programming' },
-  { name: 'Dart', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dart/dart-original.svg', color: '#0175C2', description: 'Language for building cross-platform mobile apps with Flutter.', category: 'Programming' },
-  { name: 'SQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azuresqldatabase/azuresqldatabase-original.svg', color: '#CC2927', description: 'Querying and managing relational databases efficiently.', category: 'Programming' },
+export const projects: Project[] = [
+  {
+    slug: 'autoscreenx',
+    title: 'AutoScreenX',
+    subtitle: 'A Reliability-Aware Explainable AutoML Framework for Early Autism Spectrum Disorder Screening',
+    kicker: 'Published research · Explainable multimodal ML',
+    summary:
+      'A reliability-aware, explainable AutoML framework that screens for early autism-spectrum indicators from a behavioural questionnaire and an optional facial image — and explains every prediction.',
+    status: 'Published research · Research & educational framework, not a clinical diagnostic tool',
+    tags: ['Python', 'FastAPI', 'PyTorch', 'scikit-learn', 'TPOT', 'FLAML', 'SHAP', 'MobileNetV2', 'Grad-CAM', 'MTCNN'],
+    repo: {
+      href: 'https://github.com/Joelrtharakan/AutoML-Based-Screening-of-Autism-Spectrum-Disorder-from-Behavioral-Facial-Data',
+      isPublic: true,
+    },
+    cover: null, // TODO(asset): project image — e.g. SHAP summary or Grad-CAM figure from the repo
+    featured: true,
+    caseStudy: {
+      overview:
+        'AutoScreenX estimates the likelihood of autism-spectrum indicators from a 10-question behavioural questionnaire and, optionally, a facial photograph. It returns a probability together with an explanation of what drove it and a reliability estimate for that specific result — built for research and education, with transparency as the core requirement.',
+      built: [
+        { label: 'Behavioural questionnaire model', text: 'Leakage-free AutoML pipeline (TPOT and FLAML) with SMOTE class balancing and repeated stratified cross-validation.' },
+        { label: 'Facial image analysis', text: 'MTCNN face detection, CLAHE normalisation and a transfer-learned MobileNetV2 classifier.' },
+        { label: 'Explainability', text: 'SHAP shows which questionnaire items drove a score; Grad-CAM shows where the CNN looked.' },
+        { label: 'Multimodal fusion', text: 'A logistic-regression late-fusion model combines both branches, with the questionnaire weighted as the primary signal.' },
+        { label: 'FastAPI backend', text: 'Tabular, facial and fused prediction endpoints plus a metrics endpoint, each response carrying a disclaimer.' },
+      ],
+      completed: [
+        'Tabular and facial ML pipelines',
+        'Model training and evaluation',
+        'SHAP and Grad-CAM explainability',
+        'Late-fusion meta-model',
+        'FastAPI inference API',
+      ],
+      techGroups: [
+        { label: 'Languages & Backend', items: ['Python', 'FastAPI'] },
+        { label: 'Machine Learning & AutoML', items: ['PyTorch', 'scikit-learn', 'TPOT', 'FLAML', 'imbalanced-learn (SMOTE)'] },
+        { label: 'Computer Vision', items: ['MobileNetV2', 'OpenCV', 'MTCNN', 'Grad-CAM'] },
+        { label: 'Explainable AI & Data', items: ['SHAP', 'Pandas', 'NumPy'] },
+      ],
+      publication: {
+        status: 'Published research',
+        details: null, // TODO(confirm): venue, year, authors and DOI / link
+      },
+      limitations:
+        'A research and educational framework — not a clinical diagnostic tool. The public facial dataset has a documented demographic skew and unverified labels, so the facial branch is treated as a biased benchmark rather than a clinical signal.',
+    },
+  },
+  {
+    slug: 'smartbill-ai',
+    title: 'SmartBill AI',
+    kicker: 'Conversational invoice & VAT assistant',
+    summary:
+      'A Flask application that lets small businesses create, search and report on invoices by talking to a chatbot, backed by SQL Server and a trained TF-IDF intent classifier with date understanding.',
+    tags: ['Python', 'Flask', 'SQL Server', 'scikit-learn', 'NLU', 'Tailwind CSS'],
+    repo: null, // Repository is private. TODO(confirm): make public (scrub README credentials first) to link it.
+    cover: {
+      src: '/SmartBillAIInvoiceAnalyticsPlatform.png',
+      alt: 'SmartBill AI chatbot answering “show me last 5 invoices” with a list of recent invoices',
+      width: 3016,
+      height: 1610,
+    },
+    featured: true,
+  },
+  {
+    slug: 'boredom-breaker',
+    title: 'AI-Powered Boredom Breaker',
+    kicker: 'Mood-aware student wellbeing system',
+    summary:
+      'Detects a student’s emotional state with a fine-tuned RoBERTa model and adapts interventions — activities, music, micro-tasks — using contextual-bandit personalisation and semantic memory.',
+    tags: ['PyTorch', 'Transformers', 'RoBERTa', 'FastAPI', 'ChromaDB', 'SQLite', 'React'],
+    repo: {
+      href: 'https://github.com/Joelrtharakan/AI-Powered-Boredom-Breaker-System-Using-Emotion-Detection-and-Personalized-Activity-Generation',
+      isPublic: true,
+    },
+    cover: null, // TODO(asset): real app screenshot
+    featured: true,
+  },
 
-  // ─── AI & Machine Learning ───
-  { name: 'Machine Learning', icon: 'https://img.icons8.com/external-flaticons-flat-flat-icons/64/external-machine-learning-big-data-flaticons-flat-flat-icons.png', color: '#9333EA', description: 'Building predictive models and intelligent systems.', category: 'AI & ML' },
-  { name: 'Deep Learning', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/keras/keras-original.svg', color: '#7C3AED', description: 'Neural networks for complex pattern recognition.', category: 'AI & ML' },
-  { name: 'NLP', icon: 'https://img.icons8.com/color/48/ai-robot--v11.png', color: '#8B5CF6', description: 'Processing and understanding human language with AI.', category: 'AI & ML' },
-  { name: 'LLMs', icon: 'https://img.icons8.com/fluency/96/artificial-intelligence.png', color: '#A855F7', description: 'Large Language Models for text generation and reasoning.', category: 'AI & ML' },
-  { name: 'Transformers', icon: 'https://huggingface.co/front/assets/huggingface_logo-noborder.svg', color: '#FFD21E', description: 'Attention-based architectures for NLP and vision.', category: 'AI & ML' },
-  { name: 'LangGraph', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/graphql/graphql-plain.svg', color: '#06B6D4', description: 'Building stateful multi-agent AI workflows.', category: 'AI & ML' },
-  { name: 'Prompt Engineering', icon: 'https://img.icons8.com/fluency/48/chatbot.png', color: '#F59E0B', description: 'Crafting effective prompts for optimal AI outputs.', category: 'AI & ML' },
-  { name: 'RAG', icon: 'https://img.icons8.com/color/48/overview-pages-2.png', color: '#10B981', description: 'Retrieval-Augmented Generation for grounded AI.', category: 'AI & ML' },
-  { name: 'PyTorch', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pytorch/pytorch-original.svg', color: '#EE4C2C', description: 'Deep learning framework for research and production.', category: 'AI & ML' },
-  { name: 'TensorFlow', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tensorflow/tensorflow-original.svg', color: '#FF6F00', description: 'End-to-end platform for machine learning.', category: 'AI & ML' },
-  { name: 'Scikit-learn', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/scikitlearn/scikitlearn-original.svg', color: '#F7931E', description: 'Classical ML algorithms and model evaluation tools.', category: 'AI & ML' },
-
-  // ─── Data Analytics ───
-  { name: 'Pandas', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pandas/pandas-original.svg', color: '#150458', description: 'Data manipulation and analysis library for Python.', category: 'Data Analytics' },
-  { name: 'NumPy', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/numpy/numpy-original.svg', color: '#013243', description: 'Numerical computing and array operations in Python.', category: 'Data Analytics' },
-  { name: 'Data Visualization', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/plotly/plotly-original.svg', color: '#3B82F6', description: 'Creating insightful charts and visual representations.', category: 'Data Analytics' },
-  { name: 'Tableau', icon: 'https://img.icons8.com/color/48/tableau-software.png', color: '#E97627', description: 'Interactive dashboards and business intelligence platform.', category: 'Data Analytics' },
-  { name: 'EDA', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jupyter/jupyter-original.svg', color: '#14B8A6', description: 'Exploratory Data Analysis for pattern discovery.', category: 'Data Analytics' },
-
-  // ─── Web Development ───
-  { name: 'Flask', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flask/flask-original.svg', color: '#FFFFFF', description: 'Lightweight Python web framework for building REST APIs.', category: 'Web Development' },
-  { name: 'FastAPI', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastapi/fastapi-original.svg', color: '#009688', description: 'Modern, fast Python web framework for APIs.', category: 'Web Development' },
-  { name: 'React', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg', color: '#61DAFB', description: 'Component-based UI library for interactive web apps.', category: 'Web Development' },
-  { name: 'Next.js', icon: 'https://img.icons8.com/color/48/nextjs.png', color: '#FFFFFF', description: 'Full-stack React framework with SSR and static generation.', category: 'Web Development' },
-  { name: 'TailwindCSS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg', color: '#06B6D4', description: 'Utility-first CSS framework for rapid, beautiful UI design.', category: 'Web Development' },
-  { name: 'REST APIs', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/json/json-original.svg', color: '#6366F1', description: 'Designing and consuming RESTful web services.', category: 'Web Development' },
-  { name: 'CSS3', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg', color: '#1572B6', description: 'Crafting modern, responsive layouts and stunning visuals.', category: 'Web Development' },
-
-  // ─── Mobile Development ───
-  { name: 'Flutter', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flutter/flutter-original.svg', color: '#02569B', description: 'Cross-platform mobile development with beautiful UIs.', category: 'Mobile Development' },
-
-  // ─── Databases ───
-  { name: 'PostgreSQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg', color: '#4169E1', description: 'Advanced open-source relational database system.', category: 'Databases' },
-  { name: 'MongoDB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg', color: '#47A248', description: 'NoSQL document database for flexible schemas.', category: 'Databases' },
-  { name: 'SQLite', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/sqlite/sqlite-original.svg', color: '#003B57', description: 'Lightweight embedded relational database engine.', category: 'Databases' },
-  { name: 'ChromaDB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redis/redis-original.svg', color: '#FFD700', description: 'Vector database for AI embedding storage and retrieval.', category: 'Databases' },
-  { name: 'Firebase', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-original.svg', color: '#FFCA28', description: 'Cloud platform for hosting, auth, and real-time databases.', category: 'Databases' },
-
-  // ─── Tools ───
-  { name: 'Git', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg', color: '#F05032', description: 'Version control for tracking changes and collaboration.', category: 'Tools' },
-  { name: 'GitHub', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg', color: '#FFFFFF', description: 'Platform for hosting repos and open-source collaboration.', category: 'Tools' },
-  { name: 'Docker', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg', color: '#2496ED', description: 'Containerization for consistent dev and deployment.', category: 'Tools' },
-  { name: 'Linux', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg', color: '#FCC624', description: 'Open-source OS for development and server management.', category: 'Tools' },
-  { name: 'VS Code', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg', color: '#007ACC', description: 'Feature-rich code editor with extensive plugin ecosystem.', category: 'Tools' },
-  { name: 'Postman', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postman/postman-original.svg', color: '#FF6C37', description: 'API testing and development platform.', category: 'Tools' },
+  /* ── Archive ── */
+  {
+    slug: 'support-chat-bot',
+    title: 'AI Support Chat Bot',
+    kicker: 'Local LLM · IT support',
+    summary:
+      'An IT-support assistant that answers questions with Llama 3.2 running locally through Ollama and raises Jira issues through the Jira REST API when a problem needs a ticket.',
+    tags: ['Python', 'Flask', 'Ollama', 'Llama 3.2', 'Jira API'],
+    repo: { href: 'https://github.com/Joelrtharakan/Support-Chat-Bot', isPublic: true },
+    cover: {
+      src: '/AIPowered SupportTicketingSystem.jpg',
+      alt: 'Support Assistant chat window collecting a user’s details and issue summary',
+      width: 1600,
+      height: 857,
+    },
+    featured: false,
+  },
+  {
+    slug: 'email-to-ticket',
+    title: 'Email-to-Ticket Automation',
+    kicker: 'Workflow automation',
+    // TODO(confirm): the public code posts to a generic ticket REST endpoint; the screenshot shows a Jira board.
+    summary:
+      'Polls a Gmail inbox through the Gmail API (OAuth2), screens attachments with an extension allow-list, file-signature checks and a ClamAV scan, and turns each support email into a ticket.',
+    tags: ['Python', 'Gmail API', 'OAuth2', 'ClamAV', 'REST'],
+    repo: { href: 'https://github.com/Joelrtharakan/Email-ticket-Project', isPublic: true },
+    cover: {
+      src: '/AutomatedEmailtoJiraSystem.png',
+      alt: 'Jira board populated with tickets created from incoming emails',
+      width: 2540,
+      height: 1680,
+    },
+    featured: false,
+  },
+  {
+    slug: 'cyber-threat-analyzer',
+    title: 'Cybersecurity Threat Intelligence Analyzer 2.0',
+    kicker: 'Big-data analytics · Security',
+    summary:
+      'Stores and analyses large-scale malicious-URL data in MongoDB, classifies threats with a BERT model, and surfaces patterns through MapReduce aggregations and Plotly dashboards.',
+    tags: ['Python', 'MongoDB', 'BERT', 'Flask', 'Plotly'],
+    repo: { href: 'https://github.com/Joelrtharakan/Cybersecurity-Threat-Intelligence-Analyzer-2.0', isPublic: true },
+    cover: null,
+    featured: false,
+  },
+  {
+    slug: 'support-ticket-web',
+    title: 'Web-Based Support Ticket System',
+    kicker: 'Full-stack web',
+    summary:
+      'A responsive support-request portal with file uploads, a PHP backend and PostgreSQL storage.',
+    tags: ['PHP', 'PostgreSQL', 'JavaScript', 'CSS'],
+    repo: { href: 'https://github.com/Joelrtharakan/Support-Ticket-Webpage', isPublic: true },
+    cover: {
+      src: '/WebBasedSupportTicketSystem.png',
+      alt: 'Support ticket submission form',
+      width: 3014,
+      height: 1642,
+    },
+    featured: false,
+  },
+  {
+    slug: 'online-learning-hub',
+    title: 'Online Learning Hub',
+    kicker: 'Full-stack · MERN',
+    summary:
+      'A MERN-stack learning management system with interactive quizzes, live discussions, certificates and an analytics dashboard.',
+    tags: ['React', 'Node.js', 'MongoDB', 'Socket.IO', 'Material UI'],
+    repo: null, // Repository is private.
+    cover: null,
+    featured: false,
+  },
+  {
+    slug: 'focuszone',
+    title: 'FocusZone',
+    kicker: 'Frontend · Productivity',
+    summary:
+      'A productivity tracker with task management, completion history, weekly activity charts and streak tracking.',
+    tags: ['React', 'Tailwind CSS', 'JavaScript'],
+    repo: { href: 'https://github.com/Joelrtharakan/FocusZone', isPublic: true },
+    cover: null,
+    featured: false,
+  },
 ];
 
-// Keep backward compat for anything else that imports the old shape
-export const skillsData = {
-  languages: ['Python', 'Java', 'C', 'JavaScript', 'Dart', 'HTML5', 'CSS3', 'SQL'],
-  frameworks: ['Flask', 'FastAPI', 'React', 'Next.js', 'TailwindCSS', 'Flutter'],
-  databases: ['PostgreSQL', 'MongoDB', 'SQLite', 'ChromaDB', 'Firebase'],
-  ai: ['Machine Learning', 'Deep Learning', 'NLP', 'LLMs', 'Transformers', 'LangGraph', 'Prompt Engineering', 'RAG', 'PyTorch', 'TensorFlow', 'Scikit-learn', 'Pandas', 'NumPy', 'Data Visualization', 'Tableau', 'EDA'],
-  tools: ['Git', 'GitHub', 'Docker', 'Linux', 'VS Code', 'Postman'],
+export const featuredProjects = projects.filter((p) => p.featured);
+export const archiveProjects = projects.filter((p) => !p.featured);
+
+/* ───────────────────────────── Profile ───────────────────────────── */
+
+export const profile = {
+  // Based on Joel's original portfolio bio (identity and tone preserved).
+  intro:
+    'I’m an AI and full-stack developer currently pursuing a B.Tech in Artificial Intelligence and Data Science. I enjoy transforming ideas into practical solutions, building intelligent applications and exploring the possibilities of emerging technologies. From developing machine learning models to creating full-stack applications, I’m driven by curiosity, continuous learning and the desire to solve real-world problems through technology.',
+  interests: ['Intelligent systems', 'Large language models', 'Computer vision', 'Full-stack engineering'],
+  facts: [
+    { label: 'Education', value: 'B.Tech, Artificial Intelligence & Data Science' },
+    { label: 'University', value: 'Karunya Institute of Technology and Sciences' },
+    { label: 'Graduating', value: '2027 (expected)' },
+    { label: 'Currently', value: 'AI Engineer Intern, LQMS Software Solutions — Dubai' },
+  ],
+  portrait: { src: '/profilephoto.jpg', alt: 'Portrait of Joel R Tharakan', width: 2399, height: 3200 },
 };
 
-export const projectsData = [
-  {
-    title: 'Cybersecurity Threat Intelligence Analyzer 2.0',
-    category: 'Cybersecurity',
-    image: 'project-cybersecurity',
-    tags: ['HTML', 'Python', 'CSS', 'MongoDB'],
-    description: 'A robust analyzer tool that fetches, aggregates, and visualizes cybersecurity threat intelligence effectively.',
-    liveLink: '#',
-    githubLink: 'https://github.com/Joelrtharakan/Cybersecurity-Threat-Intelligence-Analyzer-2.0',
-  },
-  {
-    title: 'Online Learning Hub',
-    category: 'Full-Stack',
-    image: 'project-cway',
-    tags: ['React', 'Node.js', 'MongoDB', 'Socket.IO', 'Material UI'],
-    description: 'A comprehensive MERN stack learning management system with interactive quizzes, live discussions, certificates, and an analytics dashboard.',
-    liveLink: '#',
-    githubLink: 'https://github.com/Joelrtharakan/Cway-Academy-Online-Learning-Hub.git',
-  },
-  {
-    title: 'AI-Powered Boredom Breaker System',
-    category: 'AI & Automation',
-    image: 'project-boredom',
-    tags: ['Flutter (Dart)', 'FastAPI', 'SQLite', 'ChromaDB'],
-    description: 'An intelligent system that detects emotions and generates personalized activities to break boredom and improve mood.',
-    liveLink: '#',
-    githubLink: 'https://github.com/Joelrtharakan/AI-Powered-Boredom-Breaker-System-Using-Emotion-Detection-and-Personalized-Activity-Generation',
-  },
-  {
-    title: 'SmartBill AI – Invoice & Analytics Platform',
-    category: 'Full-Stack',
-    image: 'project-smartbill',
-    tags: ['Flask', 'SQL Server', 'TailwindCSS', 'Chart.js', 'WeasyPrint', 'NLU Chatbot'],
-    description: 'A comprehensive platform for invoice management and business analytics, featuring an AI-powered chatbot for natural language queries.',
-    liveLink: '#',
-    githubLink: 'https://github.com/Joelrtharakan/SmartBill-AI-ChatBot.git',
-  },
-  {
-    title: 'AI-Powered Support Ticketing System',
-    category: 'AI & Automation',
-    image: 'project-ticketing',
-    tags: ['Flask', 'Ollama llama3.2', 'Jira API', 'Python', 'AI Chatbot'],
-    description: 'An intelligent system that uses AI to analyze, categorize, and respond to support tickets, integrating seamlessly with Jira.',
-    liveLink: '#',
-    githubLink: 'https://github.com/Joelrtharakan/Support-Chat-Bot.git',
-  },
-  {
-    title: 'Automated Email-to-Jira System',
-    category: 'Automation',
-    image: 'project-email-jira',
-    tags: ['Python', 'Gmail API', 'Jira API', 'OAuth2', 'Email Automation'],
-    description: 'An automation tool that parses incoming support emails and creates corresponding Jira tickets automatically, streamlining workflow.',
-    liveLink: '#',
-    githubLink: 'https://github.com/Joelrtharakan/Email-ticket-Project.git',
-  },
+/* ───────────────────────────── Stack ───────────────────────────── */
+
+export type StackCategory =
+  | 'AI & Machine Learning'
+  | 'LLM Engineering'
+  | 'Frontend'
+  | 'Backend'
+  | 'Databases'
+  | 'Infrastructure'
+  | 'Languages & Data';
+
+export interface Tech {
+  name: string;
+  category: StackCategory;
+  /** Project slugs (or 'portfolio') where this technology is verifiably used. */
+  usedIn?: string[];
+}
+
+export const stackCategories: StackCategory[] = [
+  'AI & Machine Learning',
+  'LLM Engineering',
+  'Frontend',
+  'Backend',
+  'Databases',
+  'Infrastructure',
+  'Languages & Data',
 ];
 
-export const experienceData = [
+export const stack: Tech[] = [
+  // AI & Machine Learning
+  { name: 'Python', category: 'AI & Machine Learning', usedIn: ['autoscreenx', 'smartbill-ai', 'boredom-breaker', 'support-chat-bot'] },
+  { name: 'PyTorch', category: 'AI & Machine Learning', usedIn: ['autoscreenx', 'boredom-breaker'] },
+  { name: 'TensorFlow', category: 'AI & Machine Learning' },
+  { name: 'Hugging Face Transformers', category: 'AI & Machine Learning', usedIn: ['boredom-breaker'] },
+  { name: 'Computer Vision', category: 'AI & Machine Learning', usedIn: ['autoscreenx'] },
+  { name: 'OpenCV', category: 'AI & Machine Learning', usedIn: ['autoscreenx'] },
+  { name: 'PaddleOCR', category: 'AI & Machine Learning' },
+  { name: 'scikit-learn', category: 'AI & Machine Learning', usedIn: ['autoscreenx', 'smartbill-ai'] },
+
+  // LLM Engineering
+  { name: 'LLaMA', category: 'LLM Engineering', usedIn: ['support-chat-bot'] },
+  { name: 'Ollama', category: 'LLM Engineering', usedIn: ['support-chat-bot'] },
+  { name: 'LangChain', category: 'LLM Engineering' },
+  { name: 'LangGraph', category: 'LLM Engineering' },
+  { name: 'Prompt Engineering', category: 'LLM Engineering', usedIn: ['support-chat-bot'] },
+  { name: 'Local LLM Deployment', category: 'LLM Engineering', usedIn: ['support-chat-bot'] },
+
+  // Frontend
+  { name: 'React', category: 'Frontend', usedIn: ['boredom-breaker', 'focuszone'] },
+  { name: 'Next.js', category: 'Frontend', usedIn: ['portfolio'] },
+  { name: 'TypeScript', category: 'Frontend', usedIn: ['portfolio'] },
+  { name: 'JavaScript', category: 'Frontend', usedIn: ['boredom-breaker', 'focuszone'] },
+  { name: 'Tailwind CSS', category: 'Frontend', usedIn: ['smartbill-ai', 'boredom-breaker', 'portfolio'] },
+  { name: 'Framer Motion', category: 'Frontend', usedIn: ['boredom-breaker', 'portfolio'] },
+
+  // Backend
+  { name: 'FastAPI', category: 'Backend', usedIn: ['autoscreenx', 'boredom-breaker'] },
+  { name: 'Flask', category: 'Backend', usedIn: ['smartbill-ai', 'support-chat-bot', 'cyber-threat-analyzer'] },
+  { name: 'Node.js', category: 'Backend', usedIn: ['online-learning-hub'] },
+  { name: 'REST APIs', category: 'Backend', usedIn: ['autoscreenx', 'boredom-breaker', 'smartbill-ai'] },
+  // TODO(confirm): ASP.NET — listed in the brief "where relevant to my experience"; no public evidence yet.
+
+  // Databases
+  { name: 'PostgreSQL', category: 'Databases', usedIn: ['support-ticket-web'] },
+  { name: 'MongoDB', category: 'Databases', usedIn: ['cyber-threat-analyzer', 'online-learning-hub'] },
+  { name: 'SQLite', category: 'Databases', usedIn: ['boredom-breaker'] },
+  { name: 'SQL Server', category: 'Databases', usedIn: ['smartbill-ai'] },
+  { name: 'ChromaDB', category: 'Databases', usedIn: ['boredom-breaker'] },
+
+  // Infrastructure
+  { name: 'Docker', category: 'Infrastructure' },
+  { name: 'Git', category: 'Infrastructure' },
+  { name: 'GitHub Actions', category: 'Infrastructure' },
+  { name: 'Azure', category: 'Infrastructure' },
+  { name: 'CI/CD', category: 'Infrastructure' },
+
+  // Languages & Data (kept from the previous portfolio)
+  { name: 'Java', category: 'Languages & Data' },
+  { name: 'C', category: 'Languages & Data' },
+  { name: 'SQL', category: 'Languages & Data', usedIn: ['smartbill-ai'] },
+  { name: 'Dart / Flutter', category: 'Languages & Data' },
+  { name: 'Pandas', category: 'Languages & Data', usedIn: ['autoscreenx'] },
+  { name: 'NumPy', category: 'Languages & Data', usedIn: ['autoscreenx'] },
+];
+
+/* ───────────────────────────── Journey ───────────────────────────── */
+
+export interface Milestone {
+  kind: 'work' | 'education';
+  title: string;
+  org: string;
+  location?: string;
+  period: string;
+  current?: boolean;
+  /** `null` = intentionally undisclosed (confidential employer work). */
+  description: string | null;
+  tech?: string[];
+  link?: { href: string; label: string };
+}
+
+export const journey: Milestone[] = [
   {
-    date: 'May 2026 – Present',
+    kind: 'work',
+    title: 'AI Engineer Intern',
+    org: 'LQMS Software Solutions LLC',
+    location: 'Dubai · Onsite',
+    period: 'Oct 2026 — Present',
+    current: true,
+    description: null, // Internal company work is confidential and is not published.
+  },
+  {
+    kind: 'work',
     title: 'Lead Full Stack Developer Intern',
-    company: 'ARTnTEQ Business Solution Pvt. Ltd. (ARTnTEQ Digital) (Remote)',
-    description: 'Developed a scalable LMS platform (CWAY Academy) using full stack architecture. Designed REST APIs using Node.js, Express.js, and PostgreSQL, and built a secure authentication system with JWT and RBAC.',
-    link: 'https://cwayacademy.com/',
+    org: 'ARTnTEQ Business Solution Pvt. Ltd. (ARTnTEQ Digital)',
+    location: 'Remote',
+    period: 'May 2026 — Sep 2026',
+    description:
+      'Developed a scalable LMS platform (CWAY Academy) on a full-stack architecture. Designed REST APIs with Node.js, Express.js and PostgreSQL, and built a secure authentication system with JWT and role-based access control.',
+    tech: ['Node.js', 'Express.js', 'PostgreSQL', 'JWT', 'RBAC'],
+    link: { href: 'https://cwayacademy.com/', label: 'cwayacademy.com' },
   },
   {
-    date: 'Summer 2025',
-    title: 'AI Development & Software Integration Intern',
-    company: 'LQMS Software Solutions LLC, Dubai (Onsite)',
-    description: "Developed an AI-powered support ticketing system, integrated with Jira, and built a chatbot using Ollama's LLaMA 3.2.",
-  },
-  {
-    date: 'Summer 2024',
+    kind: 'work',
     title: 'Data Science & Analytics Intern',
-    company: 'Innovate (Remote)',
-    description: 'Applied machine learning techniques for a fake news detection project, involving data preprocessing, model training, and evaluation.',
+    org: 'Innovate',
+    location: 'Remote',
+    period: 'Summer 2024',
+    description:
+      'Applied machine learning to a fake-news detection project, covering data preprocessing, model training and evaluation.',
   },
   {
-    date: 'Apr–Jul 2023',
-    title: 'Omni Sports Leader',
-    company: 'Decathlon Sports India, Bangalore',
-    description: 'Managed sales, product displays, and customer relations in a fast-paced retail environment, enhancing customer experience.',
+    kind: 'education',
+    title: 'B.Tech, Artificial Intelligence & Data Science',
+    org: 'Karunya Institute of Technology and Sciences',
+    period: '2023 — 2027',
+    current: true,
+    description: null,
   },
-]
+  {
+    kind: 'work',
+    title: 'Omni Sports Leader',
+    org: 'Decathlon Sports India',
+    location: 'Bangalore',
+    period: 'Apr — Jul 2023',
+    description:
+      'Managed sales, product displays and customer relations in a fast-paced retail environment.',
+  },
+  {
+    kind: 'education',
+    title: 'Pre-University',
+    org: 'Presidency PU College, Bangalore',
+    period: '2021 — 2023',
+    description: null,
+  },
+];

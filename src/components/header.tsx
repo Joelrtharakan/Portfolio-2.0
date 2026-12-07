@@ -1,100 +1,272 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
-import { navLinks } from '@/lib/data';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+} from 'framer-motion';
+import { sections, sectionIndex, site } from '@/lib/site';
+import { ease, duration } from '@/lib/motion';
 import { cn } from '@/lib/utils';
-import { Menu, X } from 'lucide-react';
+import { useActiveSection } from '@/hooks/use-active-section';
+import { useLenis } from '@/components/providers';
+import ThemeToggle from '@/components/theme-toggle';
+import { Button } from '@/components/ui/button';
+import { Magnetic } from '@/components/motion/magnetic';
+import { Container } from '@/components/ui/layout';
+import { ArrowLink, StatusDot } from '@/components/ui/primitives';
 
-const Header = () => {
+const ids = sections.map((s) => s.id);
+
+export default function Header() {
+  const lenis = useLenis();
+  const active = useActiveSection(ids);
+  const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
+
+  /* ── Scroll behaviour: frosted bar after leaving the top, hide on scroll down ── */
+  const { scrollY, scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 220, damping: 40, restDelta: 0.001 });
+
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setScrolled(y > 24);
+    setHidden(y > prev && y > 200);
+  });
+
+  /* ── Mobile menu: lock scroll, make the page inert, handle Escape ── */
+  const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
-    setIsMounted(true);
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
+    const root = document.documentElement;
+    const page = [document.getElementById('main'), document.getElementById('footer')];
+    if (open) {
+      lenis?.stop();
+      root.style.overflow = 'hidden';
+      page.forEach((el) => el?.setAttribute('inert', ''));
+      firstLinkRef.current?.focus();
+    } else {
+      lenis?.start();
+      root.style.overflow = '';
+      page.forEach((el) => el?.removeAttribute('inert'));
+    }
+  }, [open, lenis]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        close();
+        menuButtonRef.current?.focus();
+      }
     };
-    window.addEventListener('scroll', handleScroll);
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onResize = () => mq.matches && close();
+    window.addEventListener('keydown', onKey);
+    mq.addEventListener('change', onResize);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      mq.removeEventListener('change', onResize);
+    };
+  }, [open, close]);
+
+  /** Menu links close the overlay first, then scroll once scrolling is unlocked. */
+  const goTo = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    close();
+    requestAnimationFrame(() => {
+      const target = document.getElementById(id);
+      if (!target) return;
+      if (lenis) lenis.scrollTo(target);
+      else target.scrollIntoView({ behavior: 'smooth' });
+    });
+  };
 
   return (
-    <motion.header
-      className={cn(
-        'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
-        isMounted && scrolled ? 'bg-background/80 backdrop-blur-sm border-b border-border/40' : 'bg-transparent'
-      )}
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 1 }}
-    >
-      <div className="container mx-auto flex items-center justify-between h-20 px-4 md:px-8">
-        <Link href="/" className="flex items-center z-50">
-          <Image
-            src="/Header icon.png"
-            alt="Joel R Tharakan Header Icon"
-            width={80}
-            height={80}
-            className="w-16 h-16 md:w-20 md:h-20 drop-shadow-lg"
-            priority
-          />
-        </Link>
-        <nav className="hidden md:flex items-center space-x-8">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="font-medium text-foreground/80 hover:text-primary transition-colors"
+    <>
+      <motion.header
+        className="fixed inset-x-0 top-0 z-header"
+        animate={{ y: hidden && !open ? '-100%' : '0%' }}
+        transition={{ duration: duration.slow, ease: ease.outExpo }}
+        onFocusCapture={() => setHidden(false)}
+      >
+        <div
+          aria-hidden
+          className={cn(
+            'absolute inset-0 border-b transition-[background-color,border-color,backdrop-filter] duration-slow',
+            scrolled && !open
+              ? 'border-border bg-background/75 backdrop-blur-xl backdrop-saturate-150'
+              : 'border-transparent bg-transparent'
+          )}
+        />
+
+        <Container className="relative flex h-header items-center justify-between gap-6">
+          {/* Wordmark */}
+          <a
+            href="#top"
+            onClick={(e) => (open ? goTo(e, 'top') : undefined)}
+            className="group flex items-baseline gap-1.5 font-display text-[1.0625rem] font-medium tracking-[-0.03em]"
+          >
+            Joel R Tharakan
+            <span
+              aria-hidden
+              className="inline-block size-1.5 translate-y-[-1px] bg-primary transition-transform duration-slow ease-out-expo group-hover:rotate-45 group-hover:scale-125"
+            />
+          </a>
+
+          {/* Desktop navigation */}
+          <nav aria-label="Primary" className="hidden md:block">
+            <ul className="flex items-center gap-0.5 rounded-full border border-border bg-background/60 p-1 backdrop-blur-xl">
+              {sections.map((s) => {
+                const isActive = active === s.id;
+                return (
+                  <li key={s.id}>
+                    <a
+                      href={`#${s.id}`}
+                      aria-current={isActive ? 'true' : undefined}
+                      className={cn(
+                        'relative block rounded-full px-4 py-1.5 text-sm transition-colors duration-base',
+                        isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                      )}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="nav-active"
+                          className="absolute inset-0 -z-10 rounded-full bg-surface-2"
+                          transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                        />
+                      )}
+                      {s.label}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          {/* Actions */}
+          <div className="flex items-center gap-1.5">
+            <ThemeToggle />
+            {site.resumeUrl && (
+              <Button asChild variant="outline" size="sm" className="hidden lg:inline-flex">
+                <a href={site.resumeUrl} download>
+                  CV
+                </a>
+              </Button>
+            )}
+            <Magnetic className="hidden sm:inline-block">
+              <Button asChild size="sm">
+                <a href="#contact">Let’s talk</a>
+              </Button>
+            </Magnetic>
+
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              className="relative inline-flex size-10 items-center justify-center rounded-full md:hidden"
             >
-              {link.name}
-            </Link>
-          ))}
-        </nav>
+              <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
+              <span
+                aria-hidden
+                className={cn(
+                  'absolute h-px w-5 bg-foreground transition-transform duration-slow ease-out-expo',
+                  open ? 'rotate-45' : '-translate-y-[4px]'
+                )}
+              />
+              <span
+                aria-hidden
+                className={cn(
+                  'absolute h-px w-5 bg-foreground transition-transform duration-slow ease-out-expo',
+                  open ? '-rotate-45' : 'translate-y-[4px]'
+                )}
+              />
+            </button>
+          </div>
+        </Container>
 
-        {/* Mobile Menu Toggle */}
-        <div className="md:hidden flex items-center z-50">
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="text-foreground p-2 focus:outline-none"
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
-          </button>
-        </div>
-      </div>
+        {/* Reading progress */}
+        <motion.div
+          aria-hidden
+          style={{ scaleX: progress }}
+          className={cn(
+            'absolute inset-x-0 bottom-0 h-px origin-left bg-primary transition-opacity duration-slow',
+            scrolled && !open ? 'opacity-100' : 'opacity-0'
+          )}
+        />
+      </motion.header>
 
-      {/* Mobile Menu Dropdown */}
+      {/* Mobile menu */}
       <AnimatePresence>
-        {mobileMenuOpen && (
+        {open && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: '100vh' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="md:hidden fixed inset-0 bg-background/95 backdrop-blur-md z-40 flex flex-col items-center justify-center"
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
+            className="fixed inset-0 z-[45] flex flex-col bg-background md:hidden"
+            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ clipPath: 'inset(0 0 0% 0)' }}
+            exit={{ clipPath: 'inset(0 0 100% 0)' }}
+            transition={{ duration: duration.slow, ease: ease.inOut }}
           >
-            <nav className="flex flex-col items-center space-y-8">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-3xl font-headline font-bold text-foreground/80 hover:text-primary transition-colors"
-                >
-                  {link.name}
-                </Link>
-              ))}
-            </nav>
+            <Container className="flex flex-1 flex-col justify-between pb-10 pt-[calc(var(--header-h)+2rem)]">
+              <nav aria-label="Mobile">
+                <ul>
+                  {sections.map((s, i) => (
+                    <li key={s.id} className="overflow-hidden border-b border-border">
+                      <motion.a
+                        ref={i === 0 ? firstLinkRef : undefined}
+                        href={`#${s.id}`}
+                        onClick={(e) => goTo(e, s.id)}
+                        className="flex items-baseline justify-between py-4 font-display text-[clamp(2.25rem,11vw,3.5rem)] font-medium leading-none tracking-[-0.045em]"
+                        initial={{ y: '110%' }}
+                        animate={{ y: '0%' }}
+                        transition={{ duration: duration.cinematic, ease: ease.outExpo, delay: 0.15 + i * 0.05 }}
+                      >
+                        {s.label}
+                        <span className="eyebrow">{sectionIndex(s.id)}</span>
+                      </motion.a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
+              <motion.div
+                className="mt-10 space-y-6"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: duration.slow, ease: ease.outExpo, delay: 0.45 }}
+              >
+                <p className="flex items-center gap-2.5 text-sm text-muted-foreground">
+                  <StatusDot />
+                  {site.status.label}
+                </p>
+                <ArrowLink href={`mailto:${site.email}`} plain className="text-lg">
+                  {site.email}
+                </ArrowLink>
+                <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                  {site.socials.map((s) => (
+                    <li key={s.label}>
+                      <ArrowLink href={s.href} className="text-sm text-muted-foreground">
+                        {s.label}
+                      </ArrowLink>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            </Container>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </>
   );
-};
-
-export default Header;
+}
