@@ -5,6 +5,7 @@ import { Section, Eyebrow } from '@/components/ui/layout';
 import { Reveal, RevealItem } from '@/components/motion/reveal';
 import { ScrollText } from '@/components/motion/scroll-text';
 import { ParallaxMedia } from '@/components/motion/parallax';
+import { ClipReveal } from '@/components/motion/clip-reveal';
 
 /** Engineering Snapshot — editorial introduction. */
 export default function About() {
@@ -41,21 +42,23 @@ export default function About() {
           </Reveal>
         </div>
 
-        <Reveal as="figure" delay={0.1} className="lg:col-span-4 lg:col-start-9">
-          <ParallaxMedia className="aspect-[4/5] rounded-lg bg-surface" amount={5}>
-            <Image
-              src={profile.portrait.src}
-              alt={profile.portrait.alt}
-              fill
-              sizes="(min-width: 1024px) 30vw, 100vw"
-              className="object-cover object-top grayscale-[20%] transition-[filter] duration-slow hover:grayscale-0"
-            />
-          </ParallaxMedia>
-          <figcaption className="mt-3 flex justify-between">
+        <figure className="lg:col-span-4 lg:col-start-9">
+          <ClipReveal delay={0.1}>
+            <ParallaxMedia className="aspect-[4/5] rounded-lg border border-border bg-surface" amount={5}>
+              <Image
+                src={profile.portrait.src}
+                alt={profile.portrait.alt}
+                fill
+                sizes="(min-width: 1024px) 30vw, 100vw"
+                className="object-cover object-top grayscale-[20%] transition-[filter] duration-slow hover:grayscale-0"
+              />
+            </ParallaxMedia>
+          </ClipReveal>
+          <figcaption className="mt-3 flex justify-between border-t border-border pt-3">
             <Eyebrow>{site.name}</Eyebrow>
             <Eyebrow>AI &amp; Data Science</Eyebrow>
           </figcaption>
-        </Reveal>
+        </figure>
       </div>
     </Section>
   );

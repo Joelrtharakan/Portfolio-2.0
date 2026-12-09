@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { site } from '@/lib/site';
 import { cn } from '@/lib/utils';
-import HeroCanvas from '@/components/3d/hero-canvas';
 import { HeroScroll } from '@/components/motion/hero-scroll';
 import { Magnetic } from '@/components/motion/magnetic';
 import { Button } from '@/components/ui/button';
@@ -52,9 +51,6 @@ export default function Hero() {
   const fade = 'animate-fade-up';
   return (
     <section id="top" aria-labelledby="hero-heading" className="relative flex min-h-[100svh] flex-col overflow-hidden">
-      <HeroCanvas />
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-b from-transparent to-background" />
-
       <HeroScroll className="relative flex flex-1 flex-col">
         <Container className="flex flex-1 flex-col justify-between pb-10 pt-[calc(var(--header-h)+2.5rem)] md:pb-14">
           <div className={cn(fade, 'flex flex-wrap items-center justify-between gap-4')} style={at(0.05)}>

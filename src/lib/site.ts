@@ -37,19 +37,32 @@ export const site = {
   ],
 } as const;
 
-export type SectionId = 'about' | 'work' | 'stack' | 'journey' | 'contact';
+export type SectionId = 'about' | 'stack' | 'work' | 'journey' | 'beyond' | 'contact';
+export type SceneId = 'top' | SectionId;
 
 /**
- * Page sections in scroll order. The navigation and the numbered section
- * headers both derive from this list, so the two can never disagree.
- * Research (06) and Beyond Engineering (07) are added in Phase 4.
+ * Page sections in scroll order (02–07; Hero #top is 01).
+ * The navigation and the numbered section headers both derive from this list,
+ * so the two can never disagree.
  */
 export const sections: { id: SectionId; label: string }[] = [
   { id: 'about', label: 'About' },
-  { id: 'work', label: 'Work' },
   { id: 'stack', label: 'Stack' },
+  { id: 'work', label: 'Work' },
   { id: 'journey', label: 'Journey' },
+  { id: 'beyond', label: 'Beyond' },
   { id: 'contact', label: 'Contact' },
+];
+
+/** All seven scenes in continuous narrative order (01–07). */
+export const scenes: { id: SceneId; label: string; title: string; index: string }[] = [
+  { id: 'top', label: 'Arrival', title: 'The Arrival', index: '01' },
+  { id: 'about', label: 'About', title: 'The Mind', index: '02' },
+  { id: 'stack', label: 'Stack', title: 'The Toolbox', index: '03' },
+  { id: 'work', label: 'Work', title: 'The Workshop', index: '04' },
+  { id: 'journey', label: 'Journey', title: 'The Journey', index: '05' },
+  { id: 'beyond', label: 'Beyond', title: 'Beyond Engineering', index: '06' },
+  { id: 'contact', label: 'Contact', title: 'The Convergence', index: '07' },
 ];
 
 /** Two-digit index for a section, e.g. "02". The hero is 01. */

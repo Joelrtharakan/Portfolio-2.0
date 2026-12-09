@@ -8,10 +8,11 @@ import {
   useScroll,
   useSpring,
 } from 'framer-motion';
-import { sections, sectionIndex, site } from '@/lib/site';
+import { ArrowUp } from 'lucide-react';
+import { scenes, site } from '@/lib/site';
 import { ease, duration } from '@/lib/motion';
 import { cn } from '@/lib/utils';
-import { useActiveSection } from '@/hooks/use-active-section';
+import { useActiveScene } from '@/hooks/use-active-section';
 import { useLenis } from '@/components/providers';
 import ThemeToggle from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
@@ -19,11 +20,9 @@ import { Magnetic } from '@/components/motion/magnetic';
 import { Container } from '@/components/ui/layout';
 import { ArrowLink, StatusDot } from '@/components/ui/primitives';
 
-const ids = sections.map((s) => s.id);
-
 export default function Header() {
   const lenis = useLenis();
-  const active = useActiveSection(ids);
+  const active = useActiveScene();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -66,7 +65,7 @@ export default function Header() {
         menuButtonRef.current?.focus();
       }
     };
-    const mq = window.matchMedia('(min-width: 768px)');
+    const mq = window.matchMedia('(min-width: 1024px)');
     const onResize = () => mq.matches && close();
     window.addEventListener('keydown', onKey);
     mq.addEventListener('change', onResize);
@@ -120,18 +119,19 @@ export default function Header() {
             />
           </a>
 
-          {/* Desktop navigation */}
-          <nav aria-label="Primary" className="hidden md:block">
-            <ul className="flex items-center gap-0.5 rounded-full border border-border bg-background/60 p-1 backdrop-blur-xl">
-              {sections.map((s) => {
+          {/* Desktop navigation: 7 continuous scenes */}
+          <nav aria-label="Primary" className="hidden lg:block">
+            <ul className="flex items-center gap-0.5 rounded-full border border-border bg-background/65 p-1 backdrop-blur-xl">
+              {scenes.map((s) => {
                 const isActive = active === s.id;
                 return (
                   <li key={s.id}>
                     <a
                       href={`#${s.id}`}
+                      title={s.title}
                       aria-current={isActive ? 'true' : undefined}
                       className={cn(
-                        'relative block rounded-full px-4 py-1.5 text-sm transition-colors duration-base',
+                        'relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-base xl:px-3.5 xl:text-sm',
                         isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                       )}
                     >
@@ -142,7 +142,8 @@ export default function Header() {
                           transition={{ type: 'spring', stiffness: 420, damping: 36 }}
                         />
                       )}
-                      {s.label}
+                      <span className="font-mono text-[10px] text-primary/80">{s.index}</span>
+                      <span>{s.label}</span>
                     </a>
                   </li>
                 );
@@ -172,7 +173,7 @@ export default function Header() {
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="relative inline-flex size-10 items-center justify-center rounded-full md:hidden"
+              className="relative inline-flex size-10 items-center justify-center rounded-full lg:hidden"
             >
               <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
               <span
@@ -212,28 +213,28 @@ export default function Header() {
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
-            className="fixed inset-0 z-[45] flex flex-col bg-background md:hidden"
+            className="fixed inset-0 z-[45] flex flex-col overflow-y-auto bg-background lg:hidden"
             initial={{ clipPath: 'inset(0 0 100% 0)' }}
             animate={{ clipPath: 'inset(0 0 0% 0)' }}
             exit={{ clipPath: 'inset(0 0 100% 0)' }}
             transition={{ duration: duration.slow, ease: ease.inOut }}
           >
-            <Container className="flex flex-1 flex-col justify-between pb-10 pt-[calc(var(--header-h)+2rem)]">
+            <Container className="flex flex-1 flex-col justify-between pb-10 pt-[calc(var(--header-h)+1.5rem)]">
               <nav aria-label="Mobile">
                 <ul>
-                  {sections.map((s, i) => (
+                  {scenes.map((s, i) => (
                     <li key={s.id} className="overflow-hidden border-b border-border">
                       <motion.a
                         ref={i === 0 ? firstLinkRef : undefined}
                         href={`#${s.id}`}
                         onClick={(e) => goTo(e, s.id)}
-                        className="flex items-baseline justify-between py-4 font-display text-[clamp(2.25rem,11vw,3.5rem)] font-medium leading-none tracking-[-0.045em]"
+                        className="flex items-baseline justify-between py-3.5 font-display text-[clamp(1.75rem,8vw,2.75rem)] font-medium leading-none tracking-[-0.04em]"
                         initial={{ y: '110%' }}
                         animate={{ y: '0%' }}
-                        transition={{ duration: duration.cinematic, ease: ease.outExpo, delay: 0.15 + i * 0.05 }}
+                        transition={{ duration: duration.cinematic, ease: ease.outExpo, delay: 0.1 + i * 0.04 }}
                       >
-                        {s.label}
-                        <span className="eyebrow">{sectionIndex(s.id)}</span>
+                        <span>{s.title}</span>
+                        <span className="eyebrow">{s.index}</span>
                       </motion.a>
                     </li>
                   ))}
@@ -265,6 +266,23 @@ export default function Header() {
               </motion.div>
             </Container>
           </motion.div>
+        )}
+      </AnimatePresence>
+      {/* Floating return-to-top control once past the Arrival scene */}
+      <AnimatePresence>
+        {scrolled && !open && (
+          <motion.a
+            href="#top"
+            onClick={(e) => goTo(e, 'top')}
+            aria-label="Return to top"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: duration.base, ease: ease.outExpo }}
+            className="fixed bottom-5 right-5 z-header inline-flex size-10 items-center justify-center rounded-full border border-border bg-background/75 text-muted-foreground shadow-sm backdrop-blur-xl transition-colors hover:border-border-strong hover:text-foreground md:bottom-7 md:right-7"
+          >
+            <ArrowUp aria-hidden className="size-4" />
+          </motion.a>
         )}
       </AnimatePresence>
     </>

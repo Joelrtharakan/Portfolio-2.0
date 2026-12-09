@@ -4,7 +4,7 @@ import { ArrowLink } from '@/components/ui/primitives';
 
 export default function Footer() {
   return (
-    <footer id="footer" className="border-t border-border">
+    <footer id="footer" className="relative z-10 border-t border-border">
       <Container className="flex flex-col gap-6 py-10 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
         <p>
           © {new Date().getFullYear()} {site.name}. Built with Next.js, deployed on Firebase.

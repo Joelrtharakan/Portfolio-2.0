@@ -9,6 +9,7 @@ import Header from '@/components/header';
 import Footer from '@/components/footer';
 import Intro from '@/components/intro';
 import Cursor from '@/components/motion/cursor';
+import AmbientCanvas from '@/components/3d/ambient-canvas';
 
 // Self-hosted at build time by next/font: no render-blocking request to Google.
 const display = Space_Grotesk({ subsets: ['latin'], variable: '--font-display', display: 'swap' });
@@ -40,8 +41,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F7F7FA' },
-    { media: '(prefers-color-scheme: dark)', color: '#08090D' },
+    { media: '(prefers-color-scheme: light)', color: '#F4F2ED' },
+    { media: '(prefers-color-scheme: dark)', color: '#07080B' },
   ],
   colorScheme: 'light dark',
 };
@@ -65,9 +66,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <Intro />
         <Providers>
+          <AmbientCanvas />
           <Cursor />
           <Header />
-          <main id="main" tabIndex={-1} className="overflow-x-clip outline-none">
+          <main id="main" tabIndex={-1} className="relative z-10 overflow-x-clip outline-none">
             {children}
           </main>
           <Footer />
