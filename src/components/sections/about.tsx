@@ -12,13 +12,13 @@ export default function About() {
     <Section
       id="about"
       title={[
-        { text: 'Passionate about code and AI.' },
-        { text: 'Building solutions that are intelligent and user-focused.', muted: true },
+        { text: 'Curious by nature, driven by AI.' },
+        { text: 'Building software that’s intelligent.', muted: true },
       ]}
     >
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-7">
-          <ScrollText text={profile.intro} className="text-title font-normal text-foreground" />
+          <ScrollText text={profile.intro} className="text-title sm:text-justify font-normal text-foreground [hyphens:auto]" />
 
           <Reveal className="mt-12">
             <Eyebrow>Focus areas</Eyebrow>
