@@ -22,11 +22,22 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const [lenis, setLenis] = useState<Lenis | null>(null);
 
   useEffect(() => {
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    const atTop = !window.location.hash || window.location.hash === '#top';
+    if (atTop) {
+      window.scrollTo(0, 0);
+    }
+
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const coarse = window.matchMedia('(pointer: coarse)').matches;
 
     // Measure section anchors initially and whenever layout shifts/resizes.
     sceneController.measureAnchors();
+    if (atTop) {
+      sceneController.updateScroll(0);
+    }
     const ro = new ResizeObserver(() => sceneController.measureAnchors());
     ro.observe(document.body);
     const onResize = () => sceneController.measureAnchors();
@@ -48,6 +59,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       autoRaf: true,
       anchors: { offset: -16 },
     });
+    if (atTop) {
+      instance.scrollTo(0, { immediate: true });
+    }
     instance.on('scroll', ({ scroll }: { scroll: number }) => {
       sceneController.updateScroll(scroll);
     });

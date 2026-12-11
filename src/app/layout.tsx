@@ -2,12 +2,11 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans, Syne } from 'next/font/google';
 import './globals.css';
 import { site } from '@/lib/site';
-import { introInitScript, themeInitScript } from '@/lib/theme-script';
+import { scrollInitScript, themeInitScript } from '@/lib/theme-script';
 import { cn } from '@/lib/utils';
 import Providers from '@/components/providers';
 import Header from '@/components/header';
 import Footer from '@/components/footer';
-import Intro from '@/components/intro';
 import Cursor from '@/components/motion/cursor';
 import AmbientCanvas from '@/components/3d/ambient-canvas';
 
@@ -52,7 +51,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning className={cn('dark', display.variable, editorial.variable, sans.variable, mono.variable)}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript + introInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript + scrollInitScript }} />
         {/* Without JavaScript, scroll-reveal content must still be visible. */}
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
@@ -65,7 +64,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Skip to content
         </a>
-        <Intro />
         <Providers>
           <AmbientCanvas />
           <Cursor />

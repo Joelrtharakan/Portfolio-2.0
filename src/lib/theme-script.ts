@@ -13,3 +13,9 @@ export const themeInitScript = `(function(){try{var s=localStorage.getItem('${TH
  * users. Adds `intro` to <html>; the overlay and hero delays are pure CSS.
  */
 export const introInitScript = `(function(){try{if(sessionStorage.getItem('intro-seen')||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;sessionStorage.setItem('intro-seen','1');document.documentElement.classList.add('intro');}catch(_){}})();`;
+
+/**
+ * Disables browser scroll restoration before first paint so opening / or /#top
+ * never flashes a previously scrolled bottom position before hydration.
+ */
+export const scrollInitScript = `(function(){try{if('scrollRestoration'in history)history.scrollRestoration='manual';if(!location.hash||location.hash==='#top')window.scrollTo(0,0);}catch(_){}})();`;

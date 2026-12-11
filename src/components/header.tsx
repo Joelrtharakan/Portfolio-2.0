@@ -117,8 +117,8 @@ export default function Header() {
           {/* JRT Logo & Wordmark */}
           <a
             href="#top"
-            onClick={(e) => (open ? goTo(e, 'top') : undefined)}
-            className="group flex items-center gap-2.5 font-display text-[1.0625rem] font-semibold tracking-[-0.03em]"
+            onClick={(e) => goTo(e, 'top')}
+            className="group flex items-center gap-2.5 font-editorial text-[1.0625rem] font-semibold tracking-[-0.025em]"
           >
             <Image
               src="/header-icon.png"
