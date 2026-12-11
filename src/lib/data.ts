@@ -308,6 +308,7 @@ export const stack: Tech[] = [
   { name: 'CI/CD', category: 'Infrastructure' },
 
   // Languages & Data (kept from the previous portfolio)
+  { name: 'Python', category: 'Languages & Data', usedIn: ['autoscreenx', 'smartbill-ai', 'boredom-breaker', 'support-chat-bot'] },
   { name: 'Java', category: 'Languages & Data' },
   { name: 'C', category: 'Languages & Data' },
   { name: 'SQL', category: 'Languages & Data', usedIn: ['smartbill-ai'] },
