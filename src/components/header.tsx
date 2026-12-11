@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import {
   AnimatePresence,
   motion,
@@ -106,17 +107,21 @@ export default function Header() {
         />
 
         <Container className="relative flex h-header items-center justify-between gap-6">
-          {/* Wordmark */}
+          {/* JRT Logo & Wordmark */}
           <a
             href="#top"
             onClick={(e) => (open ? goTo(e, 'top') : undefined)}
-            className="group flex items-baseline gap-1.5 font-display text-[1.0625rem] font-medium tracking-[-0.03em]"
+            className="group flex items-center gap-2.5 font-display text-[1.0625rem] font-medium tracking-[-0.03em]"
           >
-            Joel R Tharakan
-            <span
-              aria-hidden
-              className="inline-block size-1.5 translate-y-[-1px] bg-primary transition-transform duration-slow ease-out-expo group-hover:rotate-45 group-hover:scale-125"
+            <Image
+              src="/header-icon.png"
+              alt="JRT logo"
+              width={32}
+              height={32}
+              priority
+              className="size-8 shrink-0 rounded-md object-contain transition-transform duration-slow ease-out-expo group-hover:scale-105"
             />
+            <span className="hidden xs:inline">Joel R Tharakan</span>
           </a>
 
           {/* Desktop navigation: 7 continuous scenes */}

@@ -2,21 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { projects, stack, stackCategories, type StackCategory } from '@/lib/data';
+import { stack, stackCategories, type StackCategory } from '@/lib/data';
 import { sceneController } from '@/lib/scene-controller';
 import { duration, ease } from '@/lib/motion';
 import { useSafeReducedMotion } from '@/hooks/use-safe-reduced-motion';
 import { cn } from '@/lib/utils';
 import { Section, Eyebrow } from '@/components/ui/layout';
 
-const projectTitleBySlug = new Map(projects.map((p) => [p.slug, p.title]));
-
 /**
  * Scene 03 — The Toolbox (Interactive Spatial Index).
  *
  * Selecting or hovering any of the 7 technology categories couples directly
  * to `sceneController.setActiveCluster(index)`, illuminating the corresponding
- * cluster in the persistent 3D sculpture while keeping all technology names
+ * region in the persistent background while keeping all technology names
  * crisp, readable, and free of invented proficiency scores.
  */
 export default function Stack() {
@@ -47,7 +45,7 @@ export default function Stack() {
     <Section
       id="stack"
       title="Tools I build with"
-      intro="Technologies I have worked with. A dot marks the ones you can see in a project on this page."
+      intro="Technologies and frameworks across AI, full-stack engineering, and infrastructure."
     >
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left: 7-Category Spatial Index */}
@@ -152,38 +150,12 @@ export default function Stack() {
                 transition={{ duration: reduce ? 0 : duration.base, ease: ease.outExpo }}
                 className="mt-6 divide-y divide-border/70"
               >
-                {activeItems.map((t) => {
-                  const usedTitles = t.usedIn
-                    ?.map((slug) => (slug === 'portfolio' ? 'This portfolio' : projectTitleBySlug.get(slug)))
-                    .filter(Boolean);
-
-                  return (
-                    <li
-                      key={t.name}
-                      className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <span className="flex items-center gap-3 text-base">
-                        <span
-                          aria-hidden
-                          className={
-                            t.usedIn?.length
-                              ? 'size-2 rounded-full bg-primary'
-                              : 'size-2 rounded-full border border-border-strong'
-                          }
-                        />
-                        <span className={t.usedIn?.length ? 'font-medium text-foreground' : 'text-muted-foreground'}>
-                          {t.name}
-                        </span>
-                      </span>
-
-                      {usedTitles && usedTitles.length > 0 && (
-                        <span className="pl-5 font-mono text-[11px] text-subtle-foreground sm:pl-0 sm:text-right">
-                          {usedTitles.join(' · ')}
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
+                {activeItems.map((t) => (
+                  <li key={t.name} className="flex items-center gap-3 py-3.5 text-base">
+                    <span aria-hidden className="size-1.5 rounded-full bg-primary/80" />
+                    <span className="font-medium text-foreground">{t.name}</span>
+                  </li>
+                ))}
               </motion.ul>
             </AnimatePresence>
           </div>

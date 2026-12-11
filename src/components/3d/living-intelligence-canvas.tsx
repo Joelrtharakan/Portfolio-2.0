@@ -6,62 +6,62 @@ import { useTheme, type Theme } from '@/lib/theme';
 import { sceneController } from '@/lib/scene-controller';
 
 /**
- * Living Intelligence — Precision SDF Kinetic Matrix & Wave Interference.
+ * Living Intelligence — Silky Volumetric Aurora & Architectural Light Field.
  *
- * Full-viewport Retina-sharp Signed Distance Field (SDF) shader that renders
- * an architectural dot/crosshair lattice modulated by travelling wave
- * interference, cursor magnetic lensing, and 7 distinct scene states.
+ * Full-viewport GLSL shader rendering smooth, layered fluid-light ribbons
+ * and fine film grain (zero dots, zero reticles) that respond smoothly to
+ * cursor drift and evolve across all seven portfolio scenes.
  */
 
 interface ThemePalette {
   bg: string;
-  dotBase: string;
-  dotAccent: string;
-  dotWarm: string;
+  deep: string;
+  accent: string;
+  warm: string;
   isDark: number;
 }
 
 const PALETTE: Record<Theme, ThemePalette> = {
   dark: {
     bg: '#07080B',
-    dotBase: '#282A3A',
-    dotAccent: '#8A7CFF',
-    dotWarm: '#E8DFD1',
+    deep: '#191630',
+    accent: '#6352D9',
+    warm: '#C9B99F',
     isDark: 1.0,
   },
   light: {
     bg: '#F4F2ED',
-    dotBase: '#CFCAC0',
-    dotAccent: '#563CD9',
-    dotWarm: '#8F7C5B',
+    deep: '#DFD9EC',
+    accent: '#9D8EF2',
+    warm: '#E5D8C5',
     isDark: 0.0,
   },
 };
 
 interface SceneState {
-  density: number;
-  speed: number;
   intensity: number;
-  mode: number; // 0: radial arrival, 1: organic wave, 2: cluster grid, 3: quiet, 4: pathway, 5: sparse, 6: convergence
+  speed: number;
+  angle: number;
   focusX: number;
   focusY: number;
+  warmMix: number;
 }
 
 const SCENES: SceneState[] = [
-  // 01 Arrival: radial interference pulsing from right-hand focal point
-  { density: 34.0, speed: 1.0, intensity: 1.0, mode: 0.0, focusX: 0.72, focusY: 0.52 },
-  // 02 Mind (About): calmer horizontal organic wave
-  { density: 30.0, speed: 0.65, intensity: 0.55, mode: 1.0, focusX: 0.75, focusY: 0.5 },
-  // 03 Toolbox (Stack): crisp interactive matrix responding to category selection
-  { density: 38.0, speed: 0.85, intensity: 0.9, mode: 2.0, focusX: 0.6, focusY: 0.5 },
-  // 04 Workshop (Work): ultra-restrained architectural grid for screenshot clarity
-  { density: 28.0, speed: 0.4, intensity: 0.36, mode: 3.0, focusX: 0.25, focusY: 0.5 },
-  // 05 Journey: marching perspective bands
-  { density: 32.0, speed: 0.9, intensity: 0.68, mode: 4.0, focusX: 0.5, focusY: 0.5 },
-  // 06 Beyond: sparse, slow-breathing pinpoints
-  { density: 22.0, speed: 0.25, intensity: 0.35, mode: 5.0, focusX: 0.5, focusY: 0.45 },
-  // 07 Convergence: centered inward-focusing rings
-  { density: 34.0, speed: 0.7, intensity: 0.95, mode: 6.0, focusX: 0.5, focusY: 0.42 },
+  // 01 Arrival: dramatic diagonal silk light on right
+  { intensity: 1.0, speed: 0.35, angle: 0.45, focusX: 0.72, focusY: 0.48, warmMix: 0.35 },
+  // 02 Mind (About): calmer horizontal folds
+  { intensity: 0.65, speed: 0.24, angle: 0.12, focusX: 0.74, focusY: 0.5, warmMix: 0.2 },
+  // 03 Toolbox (Stack): luminous indigo focus responding to category
+  { intensity: 0.85, speed: 0.3, angle: -0.25, focusX: 0.62, focusY: 0.5, warmMix: 0.15 },
+  // 04 Workshop (Work): deep, quiet obsidian silk for high contrast
+  { intensity: 0.45, speed: 0.18, angle: 0.35, focusX: 0.28, focusY: 0.52, warmMix: 0.25 },
+  // 05 Journey: sweeping perspective flow
+  { intensity: 0.72, speed: 0.32, angle: -0.45, focusX: 0.5, focusY: 0.48, warmMix: 0.3 },
+  // 06 Beyond: serene, minimal twilight wash
+  { intensity: 0.42, speed: 0.14, angle: 0.05, focusX: 0.5, focusY: 0.38, warmMix: 0.45 },
+  // 07 Convergence: centered warm-pearl & indigo horizon glow
+  { intensity: 0.95, speed: 0.24, angle: 0.0, focusX: 0.5, focusY: 0.32, warmMix: 0.55 },
 ];
 
 function sampleScene(s: number, isNarrow: boolean) {
@@ -75,16 +75,16 @@ function sampleScene(s: number, isNarrow: boolean) {
   const mix = (x: number, y: number) => x + (y - x) * w;
 
   return {
-    density: mix(a.density, b.density) * (isNarrow ? 0.62 : 1.0),
-    speed: mix(a.speed, b.speed),
     intensity: mix(a.intensity, b.intensity) * (isNarrow ? 0.82 : 1.0),
-    mode: mix(a.mode, b.mode),
+    speed: mix(a.speed, b.speed),
+    angle: mix(a.angle, b.angle),
     focusX: mix(a.focusX, b.focusX),
     focusY: mix(a.focusY, b.focusY),
+    warmMix: mix(a.warmMix, b.warmMix),
   };
 }
 
-const MATRIX_VERT = /* glsl */ `
+const AURORA_VERT = /* glsl */ `
   varying vec2 vUv;
   void main() {
     vUv = uv;
@@ -92,118 +92,73 @@ const MATRIX_VERT = /* glsl */ `
   }
 `;
 
-const MATRIX_FRAG = /* glsl */ `
+const AURORA_FRAG = /* glsl */ `
   uniform vec2 uResolution;
   uniform float uTime;
-  uniform float uDensity;
   uniform float uIntensity;
-  uniform float uScene;
+  uniform float uAngle;
+  uniform float uWarmMix;
   uniform vec2 uFocus;
   uniform vec2 uPointer;
   uniform float uPointerActive;
   uniform float uCluster;
   uniform float uClusterActive;
   uniform vec3 uBg;
-  uniform vec3 uDotBase;
-  uniform vec3 uDotAccent;
-  uniform vec3 uDotWarm;
+  uniform vec3 uDeep;
+  uniform vec3 uAccent;
+  uniform vec3 uWarm;
   uniform float uIsDark;
 
   varying vec2 vUv;
 
-  float hash21(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
   }
 
-  float sdCircle(vec2 p, float r) {
-    return length(p) - r;
-  }
-
-  float sdCross(vec2 p, float s, float t) {
-    vec2 ap = abs(p);
-    float d1 = max(ap.x - s, ap.y - t);
-    float d2 = max(ap.y - s, ap.x - t);
-    return min(d1, d2);
+  float silkBand(vec2 p, float freq, float phase, float width) {
+    float wave = sin(p.x * freq + phase + sin(p.y * 1.8 - phase * 0.6) * 0.85);
+    float d = abs(p.y - wave * 0.28);
+    return exp(-d * d * width);
   }
 
   void main() {
     float aspect = uResolution.x / max(1.0, uResolution.y);
     vec2 uv = vUv;
-    vec2 pAspect = vec2(uv.x * aspect, uv.y);
-    vec2 focusAspect = vec2(uFocus.x * aspect, uFocus.y);
-    vec2 pointerAspect = vec2((uPointer.x * 0.5 + 0.5) * aspect, uPointer.y * 0.5 + 0.5);
 
-    // Precision lattice coordinates
-    vec2 grid = pAspect * uDensity;
-    vec2 cellId = floor(grid);
-    vec2 cellUv = fract(grid) - 0.5;
-    vec2 cellWorld = (cellId + 0.5) / uDensity;
+    // Gentle cursor-driven focal drift (fluid, never a harsh hotspot)
+    vec2 mouseShift = uPointer * 0.08 * uPointerActive;
+    vec2 centered = uv - (uFocus + mouseShift * 0.5);
+    centered.x *= aspect;
+
+    // Rotate field smoothly per scene + subtle mouse tilt
+    float ang = uAngle + uPointer.x * 0.08 * uPointerActive + uCluster * 0.07 * uClusterActive;
+    mat2 rot = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
+    vec2 p = rot * centered;
 
     float t = uTime;
-    float seed = hash21(cellId);
 
-    // 1. Radial Arrival / Convergence Wave
-    float distFocus = distance(cellWorld, focusAspect);
-    float radialWave = sin(distFocus * 11.0 - t * 2.2) * 0.5 + 0.5;
-    float convergeWave = sin(distFocus * 11.0 + t * 2.0) * 0.5 + 0.5;
+    // Three overlapping silky fluid-light ribbons
+    float b1 = silkBand(p + vec2(0.0, 0.08), 2.1, t * 0.9, 6.5);
+    float b2 = silkBand(p - vec2(0.2, 0.12), 1.6, -t * 0.7 + 1.4, 4.2);
+    float b3 = silkBand(p + vec2(0.15, -0.05), 2.8, t * 1.1 + 2.7, 9.0);
 
-    // 2. Organic Mind / Horizontal Strata Wave
-    float strataWave = sin(cellWorld.x * 5.0 - t * 1.1 + sin(cellWorld.y * 4.5 + t * 0.7) * 1.4) * 0.5 + 0.5;
+    // Broad atmospheric glow around scene focal point
+    float halo = exp(-dot(centered, centered) * 1.35);
 
-    // 3. Toolbox Cluster Pulse
-    float clusterTargetX = (0.25 + (uCluster / 6.0) * 0.55) * aspect;
-    float distCluster = distance(cellWorld, vec2(clusterTargetX, 0.5));
-    float clusterPulse = exp(-distCluster * distCluster * 10.0) * uClusterActive;
+    vec3 col = uBg;
+    col = mix(col, uDeep, clamp((halo * 0.75 + b2 * 0.55) * uIntensity, 0.0, 1.0));
+    col = mix(col, uAccent, clamp((b1 * 0.48 + b3 * 0.35) * halo * uIntensity * (uIsDark > 0.5 ? 0.85 : 0.48), 0.0, 1.0));
 
-    // 4. Journey Marching Bands
-    float marchWave = sin((cellWorld.y * 8.0 + cellWorld.x * 2.0) - t * 2.4) * 0.5 + 0.5;
+    // Warm pearl-silver / champagne highlight along the sharpest silk crest
+    float warmFactor = clamp(b3 * halo * (uWarmMix + uClusterActive * 0.25) * uIntensity, 0.0, 1.0);
+    col = mix(col, uWarm, warmFactor * (uIsDark > 0.5 ? 0.38 : 0.32));
 
-    // Blend energy field smoothly across scenes (0..6)
-    float energy = 0.0;
-    if (uScene < 1.0) {
-      energy = mix(radialWave, strataWave, smoothstep(0.0, 1.0, uScene));
-    } else if (uScene < 2.0) {
-      energy = mix(strataWave, strataWave * 0.7 + clusterPulse * 0.9, smoothstep(1.0, 2.0, uScene));
-    } else if (uScene < 3.0) {
-      energy = mix(strataWave * 0.7 + clusterPulse * 0.9, strataWave * 0.5, smoothstep(2.0, 3.0, uScene));
-    } else if (uScene < 4.0) {
-      energy = mix(strataWave * 0.5, marchWave, smoothstep(3.0, 4.0, uScene));
-    } else if (uScene < 5.0) {
-      energy = mix(marchWave, seed * 0.65, smoothstep(4.0, 5.0, uScene));
-    } else {
-      energy = mix(seed * 0.65, convergeWave, smoothstep(5.0, 6.0, uScene));
-    }
+    // Subtle photographic micro-grain to eliminate gradient banding
+    float grain = (hash12(uv * uResolution + fract(t) * 100.0) - 0.5) * 0.018;
+    col = clamp(col + grain, 0.0, 1.0);
 
-    // Interactive cursor magnetic lens
-    float distMouse = distance(cellWorld, pointerAspect);
-    float mouseLens = exp(-distMouse * distMouse * 18.0) * uPointerActive;
-    energy = clamp(energy + mouseLens * 0.95 + clusterPulse * 0.65, 0.0, 1.0);
-
-    // Spatial mask so focal regions glow while edges stay calm
-    float fieldMask = mix(0.28, 1.0, exp(-distFocus * distFocus * 1.8));
-    float finalEnergy = pow(energy, 1.6) * fieldMask * uIntensity;
-
-    // SDF shape: crisp dot that morphs into a subtle precision '+' reticle at peak energy
-    float dotRadius = mix(0.06, 0.21, finalEnergy);
-    float dCircle = sdCircle(cellUv, dotRadius);
-    float dCross = sdCross(cellUv, 0.24, 0.032);
-    float isReticle = smoothstep(0.76, 0.95, finalEnergy) * step(0.65, seed);
-    float sdf = mix(dCircle, dCross, isReticle);
-
-    // Native-resolution anti-aliased edge
-    float aa = 1.4 / max(1.0, uResolution.y / uDensity);
-    float shapeAlpha = 1.0 - smoothstep(-aa, aa, sdf);
-
-    // Color progression: subtle base dot -> iris-indigo -> warm pearl-silver peak
-    vec3 dotCol = mix(uDotBase, uDotAccent, smoothstep(0.12, 0.62, finalEnergy));
-    dotCol = mix(dotCol, uDotWarm, smoothstep(0.58, 0.96, finalEnergy));
-
-    float baseAlpha = uIsDark > 0.5 ? 0.28 : 0.22;
-    float alpha = shapeAlpha * mix(baseAlpha, 0.92, finalEnergy) * (0.4 + 0.6 * fieldMask);
-
-    vec3 col = mix(uBg, dotCol, alpha);
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -228,7 +183,7 @@ export default function LivingIntelligenceCanvas() {
       return;
     }
 
-    const pixelRatio = Math.min(window.devicePixelRatio, small ? 1.5 : 2.0);
+    const pixelRatio = Math.min(window.devicePixelRatio, small ? 1.25 : 1.6);
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     renderer.domElement.style.opacity = '0';
@@ -241,26 +196,26 @@ export default function LivingIntelligenceCanvas() {
     const uniforms = {
       uResolution: { value: new THREE.Vector2(mount.clientWidth * pixelRatio, mount.clientHeight * pixelRatio) },
       uTime: { value: 0 },
-      uDensity: { value: 34.0 },
       uIntensity: { value: 1.0 },
-      uScene: { value: sceneController.getSnapshot().continuousScene },
-      uFocus: { value: new THREE.Vector2(0.72, 0.52) },
+      uAngle: { value: 0.45 },
+      uWarmMix: { value: 0.35 },
+      uFocus: { value: new THREE.Vector2(0.72, 0.48) },
       uPointer: { value: new THREE.Vector2(0, 0) },
       uPointerActive: { value: 0 },
       uCluster: { value: 0 },
       uClusterActive: { value: 0 },
       uBg: { value: new THREE.Color() },
-      uDotBase: { value: new THREE.Color() },
-      uDotAccent: { value: new THREE.Color() },
-      uDotWarm: { value: new THREE.Color() },
+      uDeep: { value: new THREE.Color() },
+      uAccent: { value: new THREE.Color() },
+      uWarm: { value: new THREE.Color() },
       uIsDark: { value: 1.0 },
     };
 
     const geo = new THREE.PlaneGeometry(2, 2);
     const mat = new THREE.ShaderMaterial({
       uniforms,
-      vertexShader: MATRIX_VERT,
-      fragmentShader: MATRIX_FRAG,
+      vertexShader: AURORA_VERT,
+      fragmentShader: AURORA_FRAG,
       depthWrite: false,
       depthTest: false,
     });
@@ -272,9 +227,9 @@ export default function LivingIntelligenceCanvas() {
     const applyTheme = (t: Theme) => {
       const pal = PALETTE[t];
       uniforms.uBg.value.set(pal.bg);
-      uniforms.uDotBase.value.set(pal.dotBase);
-      uniforms.uDotAccent.value.set(pal.dotAccent);
-      uniforms.uDotWarm.value.set(pal.dotWarm);
+      uniforms.uDeep.value.set(pal.deep);
+      uniforms.uAccent.value.set(pal.accent);
+      uniforms.uWarm.value.set(pal.warm);
       uniforms.uIsDark.value = pal.isDark;
       renderer.setClearColor(pal.bg, 1);
     };
@@ -313,9 +268,9 @@ export default function LivingIntelligenceCanvas() {
 
     const applyState = (s: number, px: number, py: number, pActive: number, cluster: number, clusterActive: number) => {
       const st = sampleScene(s, isNarrow);
-      uniforms.uScene.value = s;
-      uniforms.uDensity.value = st.density;
       uniforms.uIntensity.value = st.intensity;
+      uniforms.uAngle.value = st.angle;
+      uniforms.uWarmMix.value = st.warmMix;
       uniforms.uFocus.value.set(st.focusX, st.focusY);
       uniforms.uPointer.value.set(px, py);
       uniforms.uPointerActive.value = pActive;
@@ -328,15 +283,15 @@ export default function LivingIntelligenceCanvas() {
       const dt = Math.min(clock.getDelta(), 0.05);
       const snap = sceneController.getSnapshot();
 
-      smoothScene += (snap.continuousScene - smoothScene) * 0.08;
+      smoothScene += (snap.continuousScene - smoothScene) * 0.07;
       const targetCluster = snap.activeCluster ?? 0;
       const targetActive = snap.activeCluster !== null ? Math.max(0, 1.0 - Math.abs(smoothScene - 2.0)) : 0;
-      smoothCluster += (targetCluster - smoothCluster) * 0.1;
-      smoothClusterActive += (targetActive - smoothClusterActive) * 0.1;
+      smoothCluster += (targetCluster - smoothCluster) * 0.08;
+      smoothClusterActive += (targetActive - smoothClusterActive) * 0.08;
 
-      smoothPointer.x += (pointer.x - smoothPointer.x) * 0.08;
-      smoothPointer.y += (pointer.y - smoothPointer.y) * 0.08;
-      smoothPointer.active += (pointer.active - smoothPointer.active) * 0.06;
+      smoothPointer.x += (pointer.x - smoothPointer.x) * 0.04;
+      smoothPointer.y += (pointer.y - smoothPointer.y) * 0.04;
+      smoothPointer.active += (pointer.active - smoothPointer.active) * 0.04;
 
       const speed = applyState(
         smoothScene,

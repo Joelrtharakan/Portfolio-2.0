@@ -55,7 +55,7 @@ export const projects: Project[] = [
     },
     cover: {
       src: '/autoscreenx-concept.jpg',
-      alt: 'Studio macro artwork for AutoScreenX: smoked-quartz optical prism and titanium lens refracting pearl-silver and iris-indigo light beams',
+      alt: 'Conceptual AI artwork for AutoScreenX: two optical filament streams converging into a faceted iris-indigo prism',
       width: 1344,
       height: 756,
     },
@@ -100,10 +100,10 @@ export const projects: Project[] = [
     tags: ['Python', 'Flask', 'SQL Server', 'scikit-learn', 'NLU', 'Tailwind CSS'],
     repo: null, // Repository is private. TODO(confirm): make public (scrub README credentials first) to link it.
     cover: {
-      src: '/smartbill-concept.jpg',
-      alt: 'Studio architectural artwork for SmartBill AI: frosted smoked glass and obsidian slabs threaded by a champagne-gold to iris-indigo light wave',
-      width: 1344,
-      height: 756,
+      src: '/SmartBillAIInvoiceAnalyticsPlatform.png',
+      alt: 'SmartBill AI chatbot answering “show me last 5 invoices” with a list of recent invoices',
+      width: 3016,
+      height: 1610,
     },
     featured: true,
   },
@@ -120,7 +120,7 @@ export const projects: Project[] = [
     },
     cover: {
       src: '/boredom-breaker-concept.jpg',
-      alt: 'Studio still-life artwork for AI-Powered Boredom Breaker: dichroic glass orbs and silver-indigo liquid metal ribbon above dark slate',
+      alt: 'Conceptual AI artwork for AI-Powered Boredom Breaker: iridescent liquid-light ribbon and luminous glass orbital nodes',
       width: 1344,
       height: 756,
     },
