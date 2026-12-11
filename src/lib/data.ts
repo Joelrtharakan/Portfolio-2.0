@@ -53,7 +53,12 @@ export const projects: Project[] = [
       href: 'https://github.com/Joelrtharakan/AutoML-Based-Screening-of-Autism-Spectrum-Disorder-from-Behavioral-Facial-Data',
       isPublic: true,
     },
-    cover: null, // TODO(asset): project image — e.g. SHAP summary or Grad-CAM figure from the repo
+    cover: {
+      src: '/autoscreenx-concept.jpg',
+      alt: 'Studio macro artwork for AutoScreenX: smoked-quartz optical prism and titanium lens refracting pearl-silver and iris-indigo light beams',
+      width: 1344,
+      height: 756,
+    },
     featured: true,
     caseStudy: {
       overview:
@@ -95,10 +100,10 @@ export const projects: Project[] = [
     tags: ['Python', 'Flask', 'SQL Server', 'scikit-learn', 'NLU', 'Tailwind CSS'],
     repo: null, // Repository is private. TODO(confirm): make public (scrub README credentials first) to link it.
     cover: {
-      src: '/SmartBillAIInvoiceAnalyticsPlatform.png',
-      alt: 'SmartBill AI chatbot answering “show me last 5 invoices” with a list of recent invoices',
-      width: 3016,
-      height: 1610,
+      src: '/smartbill-concept.jpg',
+      alt: 'Studio architectural artwork for SmartBill AI: frosted smoked glass and obsidian slabs threaded by a champagne-gold to iris-indigo light wave',
+      width: 1344,
+      height: 756,
     },
     featured: true,
   },
@@ -113,7 +118,12 @@ export const projects: Project[] = [
       href: 'https://github.com/Joelrtharakan/AI-Powered-Boredom-Breaker-System-Using-Emotion-Detection-and-Personalized-Activity-Generation',
       isPublic: true,
     },
-    cover: null, // TODO(asset): real app screenshot
+    cover: {
+      src: '/boredom-breaker-concept.jpg',
+      alt: 'Studio still-life artwork for AI-Powered Boredom Breaker: dichroic glass orbs and silver-indigo liquid metal ribbon above dark slate',
+      width: 1344,
+      height: 756,
+    },
     featured: true,
   },
 
@@ -329,7 +339,8 @@ export const journey: Milestone[] = [
     location: 'Dubai · Onsite',
     period: 'Oct 2026 — Present',
     current: true,
-    description: null, // Internal company work is confidential and is not published.
+    description:
+      'Building next-generation AI solutions with a focus on intelligent agents, LLM orchestration, and autonomous workflow automation. Leveraging cutting-edge technologies such as LangGraph, FastAPI, Azure AI, and advanced LLM architectures to engineer scalable, intelligent, and high-performance AI systems.',
   },
   {
     kind: 'work',

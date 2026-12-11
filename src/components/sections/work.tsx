@@ -1,17 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import { ChevronDown, Lock } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { archiveProjects, featuredProjects, type Project } from '@/lib/data';
 import { duration, ease } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { Section, Eyebrow } from '@/components/ui/layout';
-import { ArrowLink, MediaPlaceholder, Tag } from '@/components/ui/primitives';
+import { ArrowLink, Tag } from '@/components/ui/primitives';
 import { Reveal, RevealItem } from '@/components/motion/reveal';
-import { ParallaxMedia } from '@/components/motion/parallax';
 import { ClipReveal } from '@/components/motion/clip-reveal';
+import { ProjectAnimatedVisual } from '@/components/project-visuals';
 
 function RepoLink({ repo }: { repo: Project['repo'] }) {
   if (!repo) {
@@ -127,7 +126,7 @@ export default function Work() {
   return (
     <Section
       id="work"
-      title="Selected work"
+      title="Featured Creations"
       intro="Three projects that show how I approach a problem: research rigour, product engineering, and applied machine learning."
     >
       <ol className="space-y-28 md:space-y-36">
@@ -169,23 +168,7 @@ export default function Work() {
 
                 <div className={cn('lg:col-span-7', reversed && 'lg:order-1')}>
                   <ClipReveal delay={0.1}>
-                    {p.cover ? (
-                      <ParallaxMedia className="group aspect-[16/10] rounded-lg border border-border bg-surface shadow-sm transition-shadow duration-slow hover:shadow-md" amount={4}>
-                        <Image
-                          src={p.cover.src}
-                          alt={p.cover.alt}
-                          fill
-                          sizes="(min-width: 1024px) 55vw, 100vw"
-                          className="object-cover object-left-top transition-transform duration-slow ease-out-expo group-hover:scale-[1.02]"
-                        />
-                      </ParallaxMedia>
-                    ) : (
-                      <MediaPlaceholder
-                        className="aspect-[16/10] bg-background/75 backdrop-blur-sm"
-                        label="Screenshot pending"
-                        detail={`A real ${p.title} screenshot will appear here.`}
-                      />
-                    )}
+                    <ProjectAnimatedVisual slug={p.slug} />
                   </ClipReveal>
                 </div>
               </div>
