@@ -129,15 +129,20 @@ export default function Work() {
       title="Featured Creations"
       intro="Three projects that show how I approach a problem: research rigour, product engineering, and applied machine learning."
     >
-      <ol className="space-y-28 md:space-y-36">
+      <ol className="space-y-12 md:space-y-16">
         {featuredProjects.map((p, i) => {
           const reversed = i % 2 === 1;
           return (
-            <li key={p.slug} className="border-t border-border pt-10 md:pt-14">
+            <li
+              key={p.slug}
+              className="rounded-2xl border border-border bg-surface/35 p-6 backdrop-blur-md transition-colors duration-base hover:border-border-strong md:p-10"
+            >
               <div className="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
                 <Reveal className={cn('lg:col-span-5', reversed && 'lg:order-2')}>
-                  <div className="flex items-center gap-4">
-                    <Eyebrow className="text-foreground">{String(i + 1).padStart(2, '0')}</Eyebrow>
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex items-center justify-center rounded-full border border-border bg-surface/80 px-2.5 py-0.5 font-mono text-[11px] text-primary">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
                     <Eyebrow>{p.kicker}</Eyebrow>
                   </div>
                   <h3 className="mt-5 text-display-md font-medium">
@@ -179,22 +184,28 @@ export default function Work() {
         })}
       </ol>
 
-      {/* Archive */}
-      <div className="mt-28 md:mt-40">
-        <div className="flex items-baseline justify-between border-b border-border pb-4">
-          <h3 className="text-title font-medium">Archive</h3>
+      {/* Archive: 3-column bento grid */}
+      <div className="mt-24 md:mt-32">
+        <div className="mb-8 flex items-baseline justify-between border-b border-border pb-4">
+          <h3 className="text-title font-semibold">Archive</h3>
           <Eyebrow>{archiveProjects.length} projects</Eyebrow>
         </div>
-        <Reveal as="ul" stagger={0.06} className="divide-y divide-border">
+        <Reveal as="ul" stagger={0.06} className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {archiveProjects.map((p) => (
-            <RevealItem as="li" key={p.slug} className="grid gap-3 py-6 md:grid-cols-12 md:gap-6">
-              <div className="md:col-span-4">
-                <p className="font-display text-lg font-medium tracking-[-0.02em]">{p.title}</p>
+            <RevealItem
+              as="li"
+              key={p.slug}
+              className="flex flex-col justify-between gap-6 rounded-xl border border-border bg-surface/40 p-6 backdrop-blur-sm transition-colors duration-base hover:border-border-strong"
+            >
+              <div>
                 <Eyebrow>{p.kicker}</Eyebrow>
+                <p className="mt-2 font-display text-lg font-semibold tracking-[-0.02em] text-foreground">
+                  {p.title}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.summary}</p>
               </div>
-              <p className="text-sm text-muted-foreground md:col-span-5">{p.summary}</p>
-              <div className="flex flex-col items-start gap-3 md:col-span-3 md:items-end">
-                <ul className="flex flex-wrap gap-1.5 md:justify-end" aria-label="Technologies">
+              <div className="space-y-4 border-t border-border pt-4">
+                <ul className="flex flex-wrap gap-1.5" aria-label="Technologies">
                   {p.tags.slice(0, 4).map((t) => (
                     <li key={t}>
                       <Tag>{t}</Tag>

@@ -3,11 +3,10 @@ export const THEME_STORAGE_KEY = 'theme';
 
 /**
  * Inlined into <head> so the correct theme class is on <html> before the first
- * paint — no flash of the wrong theme. A stored choice wins; otherwise the OS
- * preference is used. Kept free of client-only imports so the server layout
- * can include it.
+ * paint — no flash of the wrong theme. Dark mode is the default; a stored
+ * explicit choice ('light' or 'dark') wins.
  */
-export const themeInitScript = `(function(){try{var s=localStorage.getItem('${THEME_STORAGE_KEY}');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;var e=document.documentElement;e.classList.toggle('dark',d);e.style.colorScheme=d?'dark':'light';}catch(_){}})();`;
+export const themeInitScript = `(function(){try{var s=localStorage.getItem('${THEME_STORAGE_KEY}');var d=s?s==='dark':true;var e=document.documentElement;e.classList.toggle('dark',d);e.style.colorScheme=d?'dark':'light';}catch(_){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}})();`;
 
 /**
  * Plays the short intro once per browser session, never for reduced-motion

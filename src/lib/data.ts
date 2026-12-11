@@ -220,7 +220,7 @@ export const archiveProjects = projects.filter((p) => !p.featured);
 export const profile = {
   // Based on Joel's original portfolio bio (identity and tone preserved).
   intro:
-    'I’m an AI and full-stack developer pursuing a B.Tech in Artificial Intelligence and Data Science. I like taking an idea from a rough sketch to something people can actually use: training the machine learning model, building the backend around it and shaping the interface on top. Curiosity keeps me exploring new technology, and solving real problems is what keeps me building.',
+    'I’m an AI Engineer and full-stack builder pursuing a B.Tech in Artificial Intelligence and Data Science. I architect end-to-end intelligent systems—from training machine learning models and orchestrating LLM agents to engineering scalable backends and intuitive interfaces. Driven by curiosity and precision, I turn complex AI research into fast, reliable products people can actually use.',
   interests: ['Intelligent systems', 'Large language models', 'Computer vision', 'Full-stack engineering'],
   facts: [
     { label: 'Education', value: 'B.Tech, Artificial Intelligence & Data Science' },

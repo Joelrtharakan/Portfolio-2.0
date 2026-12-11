@@ -23,17 +23,17 @@ interface ThemePalette {
 
 const PALETTE: Record<Theme, ThemePalette> = {
   dark: {
-    bg: '#07080B',
-    deep: '#191630',
-    accent: '#6352D9',
-    warm: '#C9B99F',
+    bg: '#050507',
+    deep: '#0C1829',
+    accent: '#1D74A8',
+    warm: '#38BDF8',
     isDark: 1.0,
   },
   light: {
-    bg: '#F4F2ED',
-    deep: '#DFD9EC',
-    accent: '#9D8EF2',
-    warm: '#E5D8C5',
+    bg: '#F5F4F0',
+    deep: '#DCEAF4',
+    accent: '#7DD3FC',
+    warm: '#BAE6FD',
     isDark: 0.0,
   },
 };

@@ -76,15 +76,22 @@ export default function Header() {
     };
   }, [open, close]);
 
-  /** Menu links close the overlay first, then scroll once scrolling is unlocked. */
+  /** Smoothly scroll to a scene (closing mobile menu first if open). */
   const goTo = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
     close();
     requestAnimationFrame(() => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const target = document.getElementById(id);
       if (!target) return;
-      if (lenis) lenis.scrollTo(target);
-      else target.scrollIntoView({ behavior: 'smooth' });
+      if (lenis) {
+        lenis.scrollTo(id === 'top' ? 0 : target, {
+          offset: id === 'top' ? 0 : -16,
+          duration: reduce ? 0 : 1.1,
+        });
+      } else {
+        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      }
     });
   };
 
@@ -111,7 +118,7 @@ export default function Header() {
           <a
             href="#top"
             onClick={(e) => (open ? goTo(e, 'top') : undefined)}
-            className="group flex items-center gap-2.5 font-display text-[1.0625rem] font-medium tracking-[-0.03em]"
+            className="group flex items-center gap-2.5 font-display text-[1.0625rem] font-semibold tracking-[-0.03em]"
           >
             <Image
               src="/header-icon.png"
@@ -124,40 +131,12 @@ export default function Header() {
             <span className="hidden xs:inline">Joel R Tharakan</span>
           </a>
 
-          {/* Desktop navigation: 7 continuous scenes */}
-          <nav aria-label="Primary" className="hidden lg:block">
-            <ul className="flex items-center gap-0.5 rounded-full border border-border bg-background/65 p-1 backdrop-blur-xl">
-              {scenes.map((s) => {
-                const isActive = active === s.id;
-                return (
-                  <li key={s.id}>
-                    <a
-                      href={`#${s.id}`}
-                      title={s.title}
-                      aria-current={isActive ? 'true' : undefined}
-                      className={cn(
-                        'relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-base xl:px-3.5 xl:text-sm',
-                        isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
-                      )}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="nav-active"
-                          className="absolute inset-0 -z-10 rounded-full bg-surface-2"
-                          transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                        />
-                      )}
-                      <span className="font-mono text-[10px] text-primary/80">{s.index}</span>
-                      <span>{s.label}</span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-
           {/* Actions */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
+            <span className="hidden items-center gap-2 rounded-full border border-border bg-surface/60 px-3 py-1.5 font-mono text-[11px] text-muted-foreground md:inline-flex">
+              <StatusDot />
+              {site.status.location}
+            </span>
             <ThemeToggle />
             {site.resumeUrl && (
               <Button asChild variant="outline" size="sm" className="hidden lg:inline-flex">
@@ -273,7 +252,55 @@ export default function Header() {
           </motion.div>
         )}
       </AnimatePresence>
-      {/* Floating return-to-top control once past the Arrival scene */}
+      {/* Desktop Floating Bottom Dock */}
+      <nav
+        aria-label="Primary"
+        className="fixed bottom-6 left-1/2 z-header hidden -translate-x-1/2 lg:flex"
+      >
+        <ul className="flex items-center gap-0.5 rounded-full border border-border-strong/70 bg-background/80 p-1.5 shadow-lg backdrop-blur-2xl">
+          {scenes.map((s) => {
+            const isActive = active === s.id;
+            return (
+              <li key={s.id}>
+                <a
+                  href={`#${s.id}`}
+                  onClick={(e) => goTo(e, s.id)}
+                  title={s.title}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={cn(
+                    'relative flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-base',
+                    isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="dock-active"
+                      className="absolute inset-0 -z-10 rounded-full bg-surface-2 ring-1 ring-border-strong/60"
+                      transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                    />
+                  )}
+                  <span className="font-mono text-[10px] text-primary">{s.index}</span>
+                  <span>{s.label}</span>
+                </a>
+              </li>
+            );
+          })}
+          {scrolled && (
+            <li className="ml-1 border-l border-border pl-1.5">
+              <a
+                href="#top"
+                onClick={(e) => goTo(e, 'top')}
+                aria-label="Return to top"
+                className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
+              >
+                <ArrowUp aria-hidden className="size-3.5" />
+              </a>
+            </li>
+          )}
+        </ul>
+      </nav>
+
+      {/* Mobile floating return-to-top control */}
       <AnimatePresence>
         {scrolled && !open && (
           <motion.a
@@ -284,7 +311,7 @@ export default function Header() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: duration.base, ease: ease.outExpo }}
-            className="fixed bottom-5 right-5 z-header inline-flex size-10 items-center justify-center rounded-full border border-border bg-background/75 text-muted-foreground shadow-sm backdrop-blur-xl transition-colors hover:border-border-strong hover:text-foreground md:bottom-7 md:right-7"
+            className="fixed bottom-5 right-5 z-header inline-flex size-10 items-center justify-center rounded-full border border-border bg-background/80 text-muted-foreground shadow-sm backdrop-blur-xl transition-colors hover:border-border-strong hover:text-foreground lg:hidden"
           >
             <ArrowUp aria-hidden className="size-4" />
           </motion.a>

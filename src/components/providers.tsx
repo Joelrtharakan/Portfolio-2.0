@@ -3,7 +3,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import Lenis from 'lenis';
 import { MotionConfig } from 'framer-motion';
-import { watchSystemTheme } from '@/lib/theme';
 import { sceneController } from '@/lib/scene-controller';
 
 const LenisContext = createContext<Lenis | null>(null);
@@ -21,8 +20,6 @@ export const useLenis = () => useContext(LenisContext);
  */
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [lenis, setLenis] = useState<Lenis | null>(null);
-
-  useEffect(() => watchSystemTheme(), []);
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,10 +43,10 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     }
 
     const instance = new Lenis({
-      lerp: 0.1,
+      lerp: 0.085,
       smoothWheel: true,
       autoRaf: true,
-      anchors: { offset: 0 },
+      anchors: { offset: -16 },
     });
     instance.on('scroll', ({ scroll }: { scroll: number }) => {
       sceneController.updateScroll(scroll);

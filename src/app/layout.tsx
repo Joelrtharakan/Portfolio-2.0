@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans, Syne } from 'next/font/google';
 import './globals.css';
 import { site } from '@/lib/site';
 import { introInitScript, themeInitScript } from '@/lib/theme-script';
@@ -12,7 +12,8 @@ import Cursor from '@/components/motion/cursor';
 import AmbientCanvas from '@/components/3d/ambient-canvas';
 
 // Self-hosted at build time by next/font: no render-blocking request to Google.
-const display = Space_Grotesk({ subsets: ['latin'], variable: '--font-display', display: 'swap' });
+const display = Syne({ subsets: ['latin'], weight: ['500', '600', '700', '800'], variable: '--font-display', display: 'swap' });
+const editorial = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-editorial', display: 'swap' });
 const sans = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono', display: 'swap' });
 
@@ -41,15 +42,15 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F4F2ED' },
-    { media: '(prefers-color-scheme: dark)', color: '#07080B' },
+    { media: '(prefers-color-scheme: light)', color: '#F5F4F0' },
+    { media: '(prefers-color-scheme: dark)', color: '#050507' },
   ],
   colorScheme: 'light dark',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn(display.variable, sans.variable, mono.variable)}>
+    <html lang="en" suppressHydrationWarning className={cn('dark', display.variable, editorial.variable, sans.variable, mono.variable)}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript + introInitScript }} />
         {/* Without JavaScript, scroll-reveal content must still be visible. */}

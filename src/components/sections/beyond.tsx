@@ -13,7 +13,7 @@ export default function Beyond() {
     <section
       id="beyond"
       aria-labelledby="beyond-heading"
-      className="relative py-[clamp(7rem,15vw,13rem)]"
+      className="relative py-[clamp(3.5rem,6.5vw,5.5rem)]"
     >
       <Container>
         <SectionLabel id="beyond" />

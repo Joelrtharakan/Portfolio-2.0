@@ -18,9 +18,15 @@ export function Eyebrow({ className, ...props }: React.HTMLAttributes<HTMLSpanEl
 export function SectionLabel({ id }: { id: SectionId }) {
   const label = sections.find((s) => s.id === id)?.label;
   return (
-    <div className="flex items-center gap-4 border-t border-border pt-5">
-      <Eyebrow className="text-foreground">({sectionIndex(id)})</Eyebrow>
-      <Eyebrow>{label}</Eyebrow>
+    <div className="flex items-center justify-between border-t border-border pt-5">
+      <div className="flex items-center gap-4">
+        <span aria-hidden className="size-1.5 rounded-full bg-primary" />
+        <Eyebrow className="text-foreground">({sectionIndex(id)})</Eyebrow>
+        <Eyebrow>{label}</Eyebrow>
+      </div>
+      <Eyebrow className="hidden sm:inline text-subtle-foreground">
+        Scene {sectionIndex(id)} / 07
+      </Eyebrow>
     </div>
   );
 }
