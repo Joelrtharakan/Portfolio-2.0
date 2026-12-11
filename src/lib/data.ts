@@ -92,22 +92,6 @@ export const projects: Project[] = [
     },
   },
   {
-    slug: 'smartbill-ai',
-    title: 'SmartBill AI',
-    kicker: 'Conversational invoice & VAT assistant',
-    summary:
-      'A Flask application that lets small businesses create, search and report on invoices by talking to a chatbot, backed by SQL Server and a trained TF-IDF intent classifier with date understanding.',
-    tags: ['Python', 'Flask', 'SQL Server', 'scikit-learn', 'NLU', 'Tailwind CSS'],
-    repo: null, // Repository is private. TODO(confirm): make public (scrub README credentials first) to link it.
-    cover: {
-      src: '/SmartBillAIInvoiceAnalyticsPlatform.png',
-      alt: 'SmartBill AI chatbot answering “show me last 5 invoices” with a list of recent invoices',
-      width: 3016,
-      height: 1610,
-    },
-    featured: true,
-  },
-  {
     slug: 'boredom-breaker',
     title: 'AI-Powered Boredom Breaker',
     kicker: 'Mood-aware student wellbeing system',
@@ -123,6 +107,22 @@ export const projects: Project[] = [
       alt: 'Conceptual AI artwork for AI-Powered Boredom Breaker: iridescent liquid-light ribbon and luminous glass orbital nodes',
       width: 1344,
       height: 756,
+    },
+    featured: true,
+  },
+  {
+    slug: 'smartbill-ai',
+    title: 'SmartBill AI',
+    kicker: 'Conversational invoice & VAT assistant',
+    summary:
+      'A Flask application that lets small businesses create, search and report on invoices by talking to a chatbot, backed by SQL Server and a trained TF-IDF intent classifier with date understanding.',
+    tags: ['Python', 'Flask', 'SQL Server', 'scikit-learn', 'NLU', 'Tailwind CSS'],
+    repo: null, // Repository is private. TODO(confirm): make public (scrub README credentials first) to link it.
+    cover: {
+      src: '/SmartBillAIInvoiceAnalyticsPlatform.png',
+      alt: 'SmartBill AI chatbot answering “show me last 5 invoices” with a list of recent invoices',
+      width: 3016,
+      height: 1610,
     },
     featured: true,
   },
@@ -313,8 +313,6 @@ export const stack: Tech[] = [
   { name: 'C', category: 'Languages & Data' },
   { name: 'SQL', category: 'Languages & Data', usedIn: ['smartbill-ai'] },
   { name: 'Dart / Flutter', category: 'Languages & Data' },
-  { name: 'Pandas', category: 'Languages & Data', usedIn: ['autoscreenx'] },
-  { name: 'NumPy', category: 'Languages & Data', usedIn: ['autoscreenx'] },
 ];
 
 /* ───────────────────────────── Journey ───────────────────────────── */
